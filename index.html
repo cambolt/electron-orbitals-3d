@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>高中化学 3D 实验室 · 结构、反应与应用</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle fill='%23006b70' cx='20' cy='20' r='19'/%3E%3Ccircle fill='white' cx='20' cy='20' r='7'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#orbitals" id="brandLink" aria-label="高中化学 3D 实验室"><svg aria-hidden="true" viewBox="0 0 44 44" stroke="currentColor" stroke-width="2.2" fill="none"><ellipse cx="22" cy="22" rx="20" ry="8" transform="rotate(-42 22 22)"/><ellipse cx="22" cy="22" rx="20" ry="8" transform="rotate(42 22 22)"/><circle cx="22" cy="22" r="4" fill="currentColor"/></svg>化学 3D 实验室</a>
+
+    <nav class="mode-tabs" role="tablist" aria-label="化学专题导航">
+      <button type="button" role="tab" class="topic-tab mode-tab is-active" data-topic="orbitals" aria-selected="true">原子轨道</button>
+      <button type="button" role="tab" class="topic-tab mode-tab" data-topic="elements" aria-selected="false">非金属族</button>
+      <button type="button" role="tab" class="topic-tab mode-tab" data-topic="acidbase" aria-selected="false">溶液酸碱</button>
+      <button type="button" role="tab" class="topic-tab mode-tab" data-topic="redox" aria-selected="false">歧化与归中</button>
+      <button type="button" role="tab" class="topic-tab mode-tab" data-topic="metals" aria-selected="false">典型金属</button>
+      <button type="button" role="tab" class="topic-tab mode-tab" data-topic="noblegas" aria-selected="false">稀有气体</button>
+      <button type="button" role="tab" class="topic-tab mode-tab" data-topic="csip" aria-selected="false">碳硅磷</button>
+      <button type="button" role="tab" class="topic-tab mode-tab" data-topic="transition" aria-selected="false">铁与铜</button>
+      <button type="button" role="tab" class="topic-tab mode-tab" data-topic="fertilizer" aria-selected="false">肥料发展史</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button type="button" class="tool-btn" id="btnAutoRotate" title="开启或停止自动旋转" aria-pressed="false">自动旋转</button>
+      <button type="button" class="tool-btn" id="btnResetView" title="复位 3D 视角 (R)">复位视角</button>
+      <button type="button" class="tool-btn is-active" id="btnTogglePanel" aria-expanded="true" aria-controls="sidePanel">教学面板</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage" aria-label="3D 化学交互舞台">
+      <div id="viewport"><canvas id="glCanvas" aria-label="三维模型。拖动旋转，双指或滚轮缩放，双击复位。"></canvas></div>
+
+      <div class="stage-overlay-title" id="stageTitle">
+        <div id="sceneHeading">3dz² 原子轨道</div>
+        <h1 id="inquiry">怎样从轨道图中找到节面？</h1>
+        <p id="sceneSubtitle">正在加载 3D 化学实验室</p>
+        <details id="quickRead"><summary>读图证据</summary><p id="stageEvidence"></p></details>
+      </div>
+
+      <div class="stage-legend" id="stageLegend" aria-label="场景图例"></div>
+
+      <div class="stage-dock" id="stageDock" hidden></div>
+
+      <p class="stage-hint">拖动旋转 · 滚轮缩放 · Shift+拖动平移 · 双击复位</p>
+    </section>
+
+    <aside class="panel" id="sidePanel" aria-label="专题参数与教学讲解">
+      <div id="lesson">
+        <div id="steps" role="group" aria-label="六步探究"></div>
+        <div class="lesson-body">
+          <strong id="stepName"></strong>
+          <p id="lessonText" aria-live="polite"></p>
+          <div id="lessonActions"></div>
+          <p id="feedback" role="status"></p>
+        </div>
+      </div>
+      <div id="panelMount"></div>
+      <details class="reading"><summary>学习路线与先修概念</summary>
+        <p>结构与成键 · 从电子层出发，先看原子轨道，再看非金属族与碳硅磷。用轨道方向解释分子形状。</p>
+        <p>周期与材料 · 先读元素周期表，再比较典型金属与稀有气体。注意区分原子半径、第一电离能与极化率。</p>
+        <p>溶液与反应 · 复习物质的量与电荷守恒，再探索溶液酸碱、歧化与归中、铁与铜。</p>
+        <p>农业与科学史 · 从肥料发展史出发，用盐类水解、氮族与磷的知识解释施肥选择。</p>
+      </details>
+      <details class="reading"><summary>模型说明与数据来源</summary>
+        <p>颜色、运动速度和粒子数量用于辨认结构与过程。三维尺寸和时间没有统一比例。图中的曲线与数值请结合各课所列条件阅读。</p>
+        <p>拖动旋转，滚轮或双指缩放，Shift 加拖动平移。按 R 或双击复位。顶栏可用方向键切换专题。</p>
+        <a href="sources.html" target="_blank" rel="noopener">查阅数据口径与参考资料 ↗</a>
+      </details>
+    </aside>
+  </main>
+
+  <!-- 共享 3D 核心与工具 -->
+  <script src="vendor/three.min.js" defer></script>
+  <script src="js/core/chartUtils.js" defer></script>
+  <script src="js/core/orbitController.js" defer></script>
+  <script src="js/core/renderCore.js" defer></script>
+  <script src="js/core/lessons.js" defer></script>
+  <script src="js/core/platform.js" defer></script>
+
+  <!-- 专题 1：原子轨道、杂化理论与苯环 -->
+  <script src="js/orbitals/quantumMath.js" defer></script>
+  <script src="js/orbitals/marchingTetrahedra.js" defer></script>
+  <script src="js/orbitals/cloudSampler.js" defer></script>
+  <script src="js/orbitals/moleculeBuilder.js" defer></script>
+  <script src="js/orbitals/orbitalCharts.js" defer></script>
+  <script src="js/orbitals/curriculum.js" defer></script>
+  <script src="js/orbitals/module.js" defer></script>
+
+  <!-- 专题 2：N / O / Cl 元素族与价类二维 -->
+  <script src="js/modules/elementsData.js" defer></script>
+  <script src="js/modules/elementsModule.js" defer></script>
+
+  <!-- 专题 3：水溶液中的酸碱反应与离子平衡 -->
+  <script src="js/modules/acidBaseData.js" defer></script>
+  <script src="js/modules/acidBaseModule.js" defer></script>
+
+  <!-- 专题 4：歧化与归中反应（氧化还原） -->
+  <script src="js/modules/redoxData.js" defer></script>
+  <script src="js/modules/redoxModule.js" defer></script>
+
+  <!-- 专题 5：1/2/3 价金属序列与两性 -->
+  <script src="js/modules/metalsData.js" defer></script>
+  <script src="js/modules/metalsModule.js" defer></script>
+
+  <!-- 专题 6：0 族惰性气体与高压氟化物 -->
+  <script src="js/modules/nobleGasData.js" defer></script>
+  <script src="js/modules/nobleGasModule.js" defer></script>
+
+  <!-- 专题 7：C / Si / P 族晶体与同素异形体 -->
+  <script src="js/modules/cSiPData.js" defer></script>
+  <script src="js/modules/cSiPModule.js" defer></script>
+
+  <!-- 专题 8：Fe / Cu 过渡金属变价与配合物显色 -->
+  <script src="js/modules/transitionData.js" defer></script>
+  <script src="js/modules/transitionModule.js" defer></script>
+
+  <!-- 专题 9：肥料与化肥发展史（无机/有机/合成 NPK） -->
+  <script src="js/modules/fertilizerData.js" defer></script>
+  <script src="js/modules/fertilizerModule.js" defer></script>
+</body>
+</html>

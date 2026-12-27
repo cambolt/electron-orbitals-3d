@@ -62,11 +62,12 @@
   /**
    * 构造 S8 精确 D4d 皇冠环坐标组
    */
-  function buildS8Crown(radius, puffY, centerOffset, scaleAtom) {
+  function buildS8Crown(radius, centerOffset, scaleAtom) {
     const THREE = global.THREE;
     const g = new THREE.Group();
     const r = radius || 1.95;
-    const h = puffY || 0.56;
+    const cosAngle = Math.cos(108 * Math.PI / 180);
+    const h = r * Math.sin(Math.PI / 8) * Math.sqrt((cosAngle + Math.SQRT1_2) / (1 - cosAngle));
     const pts = [];
     for (let i = 0; i < 8; i++) {
       const ang = (i * Math.PI) / 4;
@@ -232,7 +233,7 @@
             am.add(Core.createElementAtom('N', nTop, 0.94, 'N'));
             [0, 1, 2].forEach((k) => {
               const a = (k * 2 * Math.PI) / 3;
-              const hp = V(Math.cos(a) * 0.76, -0.35, Math.sin(a) * 0.76);
+              const hp = V(Math.cos(a) * 0.76, nTop.y - Core.pyramidDrop(0.76), Math.sin(a) * 0.76);
               am.add(Core.createElementAtom('H', hp, 0.62, null));
               am.add(Core.createBondCylinder(nTop, hp, 0.048, 0x94a3b8, 1));
             });
@@ -389,7 +390,7 @@
         g.add(oGroup);
 
         // 右侧宏大立体 S8 皇冠环
-        const sCrown = buildS8Crown(1.85, 0.52, V(2.0, 0.1, 0), 1.05);
+        const sCrown = buildS8Crown(1.85, V(2.0, 0.1, 0), 1.05);
         const sLbl = Core.createTextSprite('S₈ · 常温固体 · 硫沸点约 445 °C', {
           fontSize: 28, color: '#fef08a', bg: 'rgba(15,23,42,0.8)', border: 'rgba(234,179,8,0.45)', scale: 0.34
         });
@@ -451,7 +452,7 @@
       }
 
       case 'S8': {
-        const crown = buildS8Crown(2.35, 0.68, V(0, 0, 0), 1.3);
+        const crown = buildS8Crown(2.35, V(0, 0, 0), 1.3);
         const pts = crown.userData.pts;
         const arc = Core.createAngleArc(pts[1].clone().sub(pts[0]), pts[7].clone().sub(pts[0]), 0.95, '108°');
         arc.position.copy(pts[0]);
@@ -554,10 +555,10 @@
       case 'NH3': {
         const nP = V(0, 0.45, 0);
         addAtom('N', nP, 1.35, 'N');
-        const hs = [V(1.68, -0.55, 0), V(-0.84, -0.55, 1.45), V(-0.84, -0.55, -1.45)];
+        const hs = [0, 2, 4].map(i => V(1.68 * Math.cos(i * Math.PI / 3), nP.y - Core.pyramidDrop(1.68), 1.68 * Math.sin(i * Math.PI / 3)));
         hs.forEach((h) => { addAtom('H', h, 1.05, 'H'); addBond(nP, h, 1); });
         addLP(nP, V(0, 1, 0), 1.3);
-        g.add(Core.createAngleArc(hs[0].clone().sub(nP), hs[1].clone().sub(nP), 1.05, '107°'));
+        g.add(Core.createAngleArc(hs[0].clone().sub(nP), hs[1].clone().sub(nP), 1.05, '107°').translateY(nP.y));
         break;
       }
       case 'NH4': {
@@ -566,7 +567,7 @@
         const dirs = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]].map((d) => V(d[0], d[1], d[2]).normalize().multiplyScalar(2.05));
         dirs.forEach((h, i) => {
           addAtom('H', h, 1.05, 'H');
-          addBond(nP, h, 1, i === 0 ? 0x38bdf8 : 0x94a3b8, i === 0 ? 0.11 : 0.08);
+          addBond(nP, h, 1);
         });
         g.add(Core.createAngleArc(dirs[0], dirs[1], 1.12, '109.5°'));
         break;
@@ -599,9 +600,9 @@
         const o1 = V(-2.0 * Math.sin(ang), 0.55 - 2.0 * Math.cos(ang), 0);
         const o2 = V(2.0 * Math.sin(ang), 0.55 - 2.0 * Math.cos(ang), 0);
         addAtom('N', nP, 1.35, 'N'); addAtom('O', o1, 1.32, 'O'); addAtom('O', o2, 1.32, 'O');
-        addBond(nP, o1, 2, 0x94a3b8, 0.07); addBond(nP, o2, 1, 0x94a3b8, 0.09);
-        addLP(nP, V(0, 1, 0), 0.9);
-        g.add(Core.createAngleArc(o1.clone().sub(nP), o2.clone().sub(nP), 0.95, '134°'));
+        addBond(nP, o1, 1, 0x94a3b8, 0.09); addBond(nP, o2, 1, 0x94a3b8, 0.09);
+        if (state.showLonePairs) g.add(Core.createAtomSphere(V(0, 1.48, 0), 0.14, 0xfde047));
+        g.add(Core.createAngleArc(o1.clone().sub(nP), o2.clone().sub(nP), 0.95, '134°').translateY(nP.y));
         break;
       }
       case 'NO3': {
@@ -621,14 +622,15 @@
         addAtom('O', oP, 1.35, 'O'); addAtom('H', h1, 1.05, 'H'); addAtom('H', h2, 1.05, 'H');
         addBond(oP, h1, 1); addBond(oP, h2, 1);
         addLP(oP, V(0, 0.85, 0.85), 1.15); addLP(oP, V(0, 0.85, -0.85), 1.15);
-        g.add(Core.createAngleArc(h1.clone().sub(oP), h2.clone().sub(oP), 0.92, '104.5°'));
+        g.add(Core.createAngleArc(h1.clone().sub(oP), h2.clone().sub(oP), 0.92, '104.5°').translateY(oP.y));
         break;
       }
       case 'H2O2': {
         const o1 = V(-1.1, 0, 0), o2 = V(1.1, 0, 0);
-        const h1 = V(-1.6, 1.35, 0.4);
+        const end = 1.1 + 1.35 * Math.tan(4.8 * Math.PI / 180);
+        const h1 = V(-end, 1.35, 0);
         const dih = (111 * Math.PI) / 180;
-        const h2 = V(1.6, 1.35 * Math.cos(dih), 1.35 * Math.sin(dih) + 0.4);
+        const h2 = V(end, 1.35 * Math.cos(dih), 1.35 * Math.sin(dih));
         addAtom('O', o1, 1.32, 'O'); addAtom('O', o2, 1.32, 'O'); addAtom('H', h1, 1.0, 'H'); addAtom('H', h2, 1.0, 'H');
         addBond(o1, o2, 1, 0xf43f5e, 0.11); addBond(o1, h1, 1); addBond(o2, h2, 1);
         break;
@@ -644,16 +646,16 @@
         const o1 = V(-2.0 * Math.sin(ang), 0.45 - 2.0 * Math.cos(ang), 0);
         const o2 = V(2.0 * Math.sin(ang), 0.45 - 2.0 * Math.cos(ang), 0);
         addAtom('S', sP, 1.42, 'S'); addAtom('O', o1, 1.25, 'O'); addAtom('O', o2, 1.25, 'O');
-        addBond(sP, o1, 2, 0x94a3b8, 0.072); addBond(sP, o2, 1, 0x94a3b8, 0.09);
+        addBond(sP, o1, 1, 0x94a3b8, 0.09); addBond(sP, o2, 1, 0x94a3b8, 0.09);
         addLP(sP, V(0, 1, 0), 1.05);
-        g.add(Core.createAngleArc(o1.clone().sub(sP), o2.clone().sub(sP), 0.95, '119°'));
+        g.add(Core.createAngleArc(o1.clone().sub(sP), o2.clone().sub(sP), 0.95, '119°').translateY(sP.y));
         break;
       }
       case 'SO4': {
         const sP = V(0, 0, 0);
         addAtom('S', sP, 1.44, 'S');
         const dirs = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]].map((d) => V(d[0], d[1], d[2]).normalize().multiplyScalar(2.12));
-        dirs.forEach((o) => { addAtom('O', o, 1.25, 'O'); addBond(sP, o, 2, 0x94a3b8, 0.068); });
+        dirs.forEach((o) => { addAtom('O', o, 1.25, 'O'); addBond(sP, o, 1, 0x94a3b8, 0.068); });
         g.add(Core.createAngleArc(dirs[0], dirs[1], 1.15, '109.5°'));
         break;
       }
@@ -683,27 +685,29 @@
         break;
       }
       case 'HClO': {
-        const oP = V(0, 0.3, 0), clP = V(-1.85, -0.45, 0), hP = V(1.45, -0.55, 0);
+        const ang = 103 * Math.PI / 360;
+        const oP = V(0, 0.3, 0), clP = V(-2 * Math.sin(ang), 0.3 - 2 * Math.cos(ang), 0);
+        const hP = V(1.55 * Math.sin(ang), 0.3 - 1.55 * Math.cos(ang), 0);
         addAtom('O', oP, 1.32, 'O'); addAtom('Cl', clP, 1.42, 'Cl'); addAtom('H', hP, 1.02, 'H');
         addBond(oP, clP, 1, 0x86efac, 0.09); addBond(oP, hP, 1, 0xe2e8f0, 0.08);
         addLP(oP, V(0, 0.9, 0.6), 0.95); addLP(oP, V(0, 0.9, -0.6), 0.95);
-        g.add(Core.createAngleArc(clP.clone().sub(oP), hP.clone().sub(oP), 0.95, '103°'));
+        g.add(Core.createAngleArc(clP.clone().sub(oP), hP.clone().sub(oP), 0.95, '103°').translateY(oP.y));
         break;
       }
       case 'ClO3': {
         const cP = V(0, 0.45, 0);
         addAtom('Cl', cP, 1.42, 'Cl');
-        const os = [0, 1, 2].map((i) => { const a = (i * 2 * Math.PI) / 3; return V(1.95 * Math.cos(a), -0.6, 1.95 * Math.sin(a)); });
-        os.forEach((o) => { addAtom('O', o, 1.25, 'O'); addBond(cP, o, 2, 0x94a3b8, 0.07); });
+        const os = [0, 1, 2].map((i) => { const a = (i * 2 * Math.PI) / 3; return V(1.95 * Math.cos(a), cP.y - Core.pyramidDrop(1.95), 1.95 * Math.sin(a)); });
+        os.forEach((o) => { addAtom('O', o, 1.25, 'O'); addBond(cP, o, 1, 0x94a3b8, 0.07); });
         addLP(cP, V(0, 1, 0), 1.2);
-        g.add(Core.createAngleArc(os[0].clone().sub(cP), os[1].clone().sub(cP), 1.0, '107°'));
+        g.add(Core.createAngleArc(os[0].clone().sub(cP), os[1].clone().sub(cP), 1.0, '107°').translateY(cP.y));
         break;
       }
       case 'ClO4': {
         const cP = V(0, 0, 0);
         addAtom('Cl', cP, 1.42, 'Cl');
         const dirs = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]].map((d) => V(d[0], d[1], d[2]).normalize().multiplyScalar(2.1));
-        dirs.forEach((o) => { addAtom('O', o, 1.25, 'O'); addBond(cP, o, 2, 0x94a3b8, 0.068); });
+        dirs.forEach((o) => { addAtom('O', o, 1.25, 'O'); addBond(cP, o, 1, 0x94a3b8, 0.068); });
         g.add(Core.createAngleArc(dirs[0], dirs[1], 1.15, '109.5°'));
         break;
       }
@@ -900,7 +904,12 @@
       $('elEquation').textContent = sp.equation;
       $('elTeachMount').innerHTML = ui.renderTeachCard(sp);
     }
-    ui.setLegend(fam.legend);
+    const legend = [...fam.legend];
+    if (['NO2','NO3','SO2','SO4','ClO3','ClO4'].includes(sp.id)) {
+      legend.push({ color: '#94a3b8', label: '等价键仅示连接，不标键级' });
+    }
+    if (['NO','NO2'].includes(sp.id)) legend.push({ color: '#fde047', label: '单点示未成对电子' });
+    ui.setLegend(legend);
     ui.renderBridgeButton('elBridgeMount', sp.bridge || {
       label: '下一专题：溶液酸碱强弱成因与滴定',
       topic: 'acidbase',

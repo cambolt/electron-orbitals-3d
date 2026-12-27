@@ -90,7 +90,7 @@
       <div class="panel-section" id="mtAmpControls" hidden>
         <h2>介质状态切换</h2>
         <div class="segmented" id="mtAmpTabs">
-          <button type="button" data-med="neutral" class="is-active">中性 Al(OH)₃</button>
+          <button type="button" data-med="neutral" class="is-active">沉淀 Al(OH)₃</button>
           <button type="button" data-med="acid">加 HCl</button>
           <button type="button" data-med="base">加 NaOH</button>
         </div>
@@ -594,277 +594,58 @@
     const root = new THREE.Group();
     host.contentGroup.add(root);
 
-    // 中心高电荷密度 Al3+
-    const alGroup = new THREE.Group();
-    const alSphere = Core.createAtomSphere(V(0, 0, 0), 0.44, 0x94a3b8, 0x334155);
-    alGroup.add(alSphere);
-    const alHalo = new THREE.Mesh(
-      new THREE.SphereGeometry(0.76, 24, 20),
-      Core.createIsoMaterial(0x2dd4bf, 0.18)
-    );
-    alGroup.add(alHalo);
-    const alLbl = Core.createTextSprite('Al³⁺ (54 pm)', {
-      fontSize: 25,
-      color: '#f8fafc',
-      bg: 'rgba(15, 23, 42, 0.84)',
-      border: 'rgba(45, 212, 191, 0.5)',
-      scale: 0.28
-    });
-    alLbl.position.set(0, 0.82, 0);
-    alGroup.add(alLbl);
-    root.add(alGroup);
-
-    // 3 个基础 OH- 配体及极化电子云瓣
-    const baseDirs = [0, 1, 2].map((i) => {
-      const a = (i * 2 * Math.PI) / 3 + Math.PI / 6;
-      return V(Math.cos(a), -0.18, Math.sin(a)).normalize();
-    });
-    // 正四面体方向（供 base 态过渡）
-    const tetDirs = [
-      V(1, 1, 1).normalize(),
-      V(1, -1, -1).normalize(),
-      V(-1, 1, -1).normalize(),
-      V(-1, -1, 1).normalize()
-    ];
-
-    const ligands = baseDirs.map((dir, i) => {
-      const g = new THREE.Group();
-      root.add(g);
-
-      const oAtom = Core.createElementAtom('O', V(0, 0, 0), 1.04, 'O');
-      const hAtom = Core.createElementAtom('H', V(0, 0, 0), 0.86, 'H');
-      const extraH = Core.createElementAtom('H', V(0, 0, 0), 0.84, 'H⁺'); // 酸解时接近形成 H2O
-      g.add(oAtom, hAtom, extraH);
-
-      // 极化电子云拉伸瓣（由 O 指向 Al3+）
-      const lobe = Core.createLonePairLobe(V(0, 0, 0), V(-1, 0, 0), 0.92, 0x2dd4bf);
-      g.add(lobe);
-
-      // 动态键（实线 + 虚线备选切换）
-      const alOBondSolid = new THREE.Group();
-      const alOBondDash = new THREE.Group();
-      const ohBondSolid = new THREE.Group();
-      const oh2BondSolid = new THREE.Group();
-      g.add(alOBondSolid, alOBondDash, ohBondSolid, oh2BondSolid);
-
-      return {
-        index: i,
-        baseDir: dir,
-        tetDir: tetDirs[i],
-        group: g,
-        oAtom,
-        hAtom,
-        extraH,
-        lobe,
-        alOBondSolid,
-        alOBondDash,
-        ohBondSolid,
-        oh2BondSolid
-      };
-    });
-
-    // base 态的第 4 个配位 OH-
-    const extraOHGroup = new THREE.Group();
-    const exO = Core.createElementAtom('O', V(0, 0, 0), 1.04, 'OH⁻');
-    const exH = Core.createElementAtom('H', V(0, 0, 0), 0.84, 'H');
-    const exLobe = Core.createLonePairLobe(V(0, 0, 0), V(-1, 0, 0), 0.88, 0x38bdf8);
-    extraOHGroup.add(exO, exH, exLobe);
-    root.add(extraOHGroup);
-    const extraBondHolder = new THREE.Group();
-    root.add(extraBondHolder);
-
-    // base 态正四面体精确 6 棱参考线（顶点与 4 个 OH- 配体方向严格对齐）
-    const tetVerts = [];
-    for (let i = 0; i < 4; i++) {
-      for (let j = i + 1; j < 4; j++) {
-        tetVerts.push(tetDirs[i].clone().multiplyScalar(1.72));
-        tetVerts.push(tetDirs[j].clone().multiplyScalar(1.72));
-      }
-    }
-    const tetEdges = new THREE.LineSegments(
-      new THREE.BufferGeometry().setFromPoints(tetVerts),
-      new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.0 })
-    );
-    root.add(tetEdges);
-
-    const tetShell = new THREE.Mesh(
-      new THREE.SphereGeometry(2.25, 28, 22),
-      Core.createIsoMaterial(0x38bdf8, 0.0)
-    );
-    root.add(tetShell);
-
-    // 酸解态水合光环
-    const acidRing = createOrbitRing(1.02, 0x38bdf8, 0.0, 48);
-    acidRing.rotation.x = Math.PI / 2;
-    root.add(acidRing);
-
-    const medInfo = Data.AMPHOTERIC_STATES[state.medium] || Data.AMPHOTERIC_STATES.neutral;
-    const bannerTxt = state.medium === 'acid'
-      ? 'Al–O 键断裂 → Al³⁺ + 3H₂O'
-      : (state.medium === 'base' ? 'O–H 极化 + 配位 → [Al(OH)₄]⁻' : '高离子势极化：Al–O 与 O–H 势均力敌');
-    const banner = Core.createTextSprite(bannerTxt, {
-      fontSize: 25,
-      color: state.medium === 'acid' ? '#fda4af' : (state.medium === 'base' ? '#7dd3fc' : '#99f6e4'),
-      bg: 'rgba(15, 23, 42, 0.86)',
-      border: state.medium === 'acid' ? 'rgba(244,63,94,0.5)' : 'rgba(56,189,248,0.45)',
-      scale: 0.30
-    });
-    banner.position.set(0, -2.25, 0);
-    root.add(banner);
-
-    const chargeTag = Core.createTextSprite(medInfo.productNote, {
-      fontSize: 22,
-      color: '#cbd5e1',
-      bg: 'rgba(15, 23, 42, 0.72)',
-      border: 'rgba(148, 163, 184, 0.25)',
-      scale: 0.24
-    });
-    chargeTag.position.set(0, 2.38, 0);
-    root.add(chargeTag);
-
-    ampCtx = {
-      root,
-      alHalo,
-      ligands,
-      tetDir4: tetDirs[3],
-      extraOHGroup,
-      exO,
-      exH,
-      exLobe,
-      extraBondHolder,
-      tetEdges,
-      tetShell,
-      acidRing,
-      exBondLastKey: ''
-    };
-    updateAmphotericFrame(simTime, true);
-  }
-
-  function replaceHolderChild(holder, child) {
-    while (holder.children.length > 0) {
-      const old = holder.children[0];
-      holder.remove(old);
-      Core.disposeObject3D(old);
-    }
-    if (child) holder.add(child);
-  }
-
-  function updateAmphotericFrame(timeSec, forceRebuildBonds) {
-    if (!ampCtx) return;
-    const THREE = global.THREE;
-    const V = (x, y, z) => new THREE.Vector3(x, y, z);
-    const t = clamp01(state.ampT);
-    const med = state.medium;
-    const breath = 1 + 0.04 * Math.sin(timeSec * 2.4);
-
-    // 量化桶避免拖动时每像素都重建圆柱键
-    const rebuildKey = `${med}_${Math.round(t * 25)}`;
-    const doRebuild = forceRebuildBonds || ampCtx.lastKey !== rebuildKey;
-    if (doRebuild) ampCtx.lastKey = rebuildKey;
-
-    ampCtx.alHalo.scale.setScalar((med === 'acid' ? lerp(1.0, 1.38, t) : 1.0) * breath);
-    ampCtx.acidRing.material.opacity = med === 'acid' ? lerp(0.0, 0.65, t) : 0.0;
-    ampCtx.acidRing.rotation.z = timeSec * 0.45;
-
-    ampCtx.ligands.forEach((lig) => {
-      let dir = lig.baseDir.clone();
-      let dist = 1.62;
-
-      if (med === 'acid') {
-        dist = lerp(1.62, 2.75, t);
-      } else if (med === 'base') {
-        dir = lig.baseDir.clone().lerp(lig.tetDir, t).normalize();
-        dist = lerp(1.62, 1.72, t);
-      }
-
-      const oPos = dir.clone().multiplyScalar(dist);
-      const side = new THREE.Vector3().crossVectors(dir, V(0, 1, 0));
-      if (side.lengthSq() < 1e-4) side.set(1, 0, 0);
+    // End-state models illustrate local coordination. Each shared OH counts half in gibbsite.
+    const acid = state.medium === 'acid', base = state.medium === 'base';
+    const local = new THREE.Group();
+    local.rotation.set(0.27, -0.85, 0.14);
+    root.add(local);
+    const dirs = (base
+      ? [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]]
+      : [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]
+    ).map(v => V(...v).normalize());
+    const origin = V(0,0,0);
+    local.add(Core.createElementAtom('Al', origin, 1.25, 'Al'));
+    const vertices = dirs.map(d => d.clone().multiplyScalar(1.72));
+    const edges = [];
+    vertices.forEach((o,i) => {
+      const dir = dirs[i];
+      const side = dir.clone().cross(V(0,1,0));
+      if (side.lengthSq() < 0.01) side.set(1,0,0);
       side.normalize();
-      const upPerp = new THREE.Vector3().crossVectors(side, dir).normalize();
-
-      // H 原子位置
-      let hOffset = dir.clone().multiplyScalar(0.92).addScaledVector(upPerp, 0.34);
-      if (med === 'acid') {
-        // 形成 V 形水分子 (约 103° 接近 104.5°)
-        hOffset = dir.clone().multiplyScalar(0.62).addScaledVector(side, 0.78);
-      } else if (med === 'base') {
-        hOffset = dir.clone().multiplyScalar(0.92 + 0.16 * t).addScaledVector(upPerp, 0.25);
+      local.add(Core.createElementAtom('O',o,1.05,'O'));
+      local.add(Core.createBondCylinder(origin,o,0.07,0x2dd4bf,1));
+      const angle = (acid ? 52.25 : 62) * Math.PI / 180;
+      for (const sign of acid ? [-1,1] : [1]) {
+        const h = o.clone().addScaledVector(dir,.93*Math.cos(angle)).addScaledVector(side,sign*.93*Math.sin(angle));
+        local.add(Core.createElementAtom('H',h,0.85,'H'));
+        local.add(Core.createBondCylinder(o,h,0.045,0xe2e8f0,1));
       }
-      const hPos = oPos.clone().add(hOffset);
-
-      lig.oAtom.position.copy(oPos);
-      lig.hAtom.position.copy(hPos);
-
-      // 极化电子云瓣：从 O 指向中心 Al3+
-      const toAl = oPos.clone().multiplyScalar(-1).normalize();
-      lig.lobe.visible = med !== 'acid' || t < 0.85;
-      lig.lobe.position.copy(oPos).addScaledVector(toAl, 0.18);
-      lig.lobe.quaternion.setFromUnitVectors(V(0, 1, 0), toAl);
-      const lobeScale = med === 'acid' ? lerp(0.96, 0.25, t) : (med === 'base' ? 0.82 : 0.96 * breath);
-      lig.lobe.scale.setScalar(lobeScale);
-
-      // 酸解时外来 H+ 接近 O 端形成 H2O
-      let h2Pos = null;
-      if (med === 'acid') {
-        lig.extraH.visible = true;
-        const startH = oPos.clone().addScaledVector(dir, 1.55).addScaledVector(side, -1.25);
-        const finalH = oPos.clone().addScaledVector(dir, 0.62).addScaledVector(side, -0.78);
-        h2Pos = startH.lerp(finalH, t);
-        lig.extraH.position.copy(h2Pos);
-      } else {
-        lig.extraH.visible = false;
-      }
-
-      if (doRebuild) {
-        if (med === 'acid' && t > 0.22) {
-          replaceHolderChild(lig.alOBondSolid, null);
-          replaceHolderChild(lig.alOBondDash, Core.createBondCylinder(V(0, 0, 0), oPos, 0.06, 0xf43f5e, 'dashed'));
-        } else {
-          replaceHolderChild(lig.alOBondDash, null);
-          replaceHolderChild(lig.alOBondSolid, Core.createBondCylinder(V(0, 0, 0), oPos, 0.075, 0x2dd4bf, 1));
-        }
-
-        const ohColor = med === 'base' && t > 0.5 ? 0xfbbf24 : 0xe2e8f0;
-        const ohOrder = med === 'base' && t > 0.72 && lig.index === 0 ? 'dashed' : 1;
-        replaceHolderChild(lig.ohBondSolid, Core.createBondCylinder(oPos, hPos, 0.058, ohColor, ohOrder));
-
-        if (med === 'acid' && h2Pos) {
-          replaceHolderChild(lig.oh2BondSolid, Core.createBondCylinder(oPos, h2Pos, 0.055, 0x38bdf8, t > 0.5 ? 1 : 'dashed'));
-        } else {
-          replaceHolderChild(lig.oh2BondSolid, null);
-        }
-      }
+      for (let j=0;j<i;j++) if (dir.dot(dirs[j]) > -0.99) edges.push(o,vertices[j]);
     });
-
-    // base 态第 4 个配位 OH-
-    if (med === 'base') {
-      ampCtx.extraOHGroup.visible = true;
-      const dist4 = lerp(3.45, 1.72, t);
-      const o4 = ampCtx.tetDir4.clone().multiplyScalar(dist4);
-      const h4 = o4.clone().addScaledVector(ampCtx.tetDir4, 0.92);
-      ampCtx.exO.position.copy(o4);
-      ampCtx.exH.position.copy(h4);
-
-      const toAl4 = o4.clone().multiplyScalar(-1).normalize();
-      ampCtx.exLobe.position.copy(o4).addScaledVector(toAl4, 0.22);
-      ampCtx.exLobe.quaternion.setFromUnitVectors(V(0, 1, 0), toAl4);
-      ampCtx.exLobe.scale.setScalar(lerp(0.65, 0.92, t));
-
-      if (doRebuild) {
-        const g = new THREE.Group();
-        g.add(Core.createBondCylinder(V(0, 0, 0), o4, 0.072, 0x38bdf8, t > 0.45 ? 1 : 'dashed'));
-        g.add(Core.createBondCylinder(o4, h4, 0.058, 0xe2e8f0, 1));
-        replaceHolderChild(ampCtx.extraBondHolder, g);
-      }
-      ampCtx.tetEdges.material.opacity = lerp(0.0, 0.42, t);
-      ampCtx.tetShell.material.opacity = lerp(0.0, 0.11, t);
-    } else {
-      ampCtx.extraOHGroup.visible = false;
-      ampCtx.tetEdges.material.opacity = 0.0;
-      ampCtx.tetShell.material.opacity = 0.0;
-      if (doRebuild) replaceHolderChild(ampCtx.extraBondHolder, null);
+    const cage = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(edges),
+      new THREE.LineBasicMaterial({color:0x7dd3fc,transparent:true,opacity:.6}));
+    local.add(cage);
+    const solid = [];
+    for(let i=0;i<32;i++) {
+      const grain = Core.createAtomSphere(V((i%8-3.5)*.46,-3.18+.11*(i%3),Math.floor(i/8)*.32-.5),.19,0xe2e8f0);
+      solid.push(grain);
+      root.add(grain);
     }
+    const banner = Core.createTextSprite(acid ? '[Al(H₂O)₆]³⁺ · 水合' : base ? '[Al(OH)₄]⁻ · 四面体' : '三水铝石局部 · 6 个共享羟基',
+      {fontSize:27,color:'#99f6e4',bg:'rgba(15,23,42,0.86)',scale:.33});
+    banner.position.set(0,3.12,0);
+    root.add(banner);
+    ampCtx = {cage,solid};
+    updateAmphotericFrame(simTime);
+  }
+
+  function updateAmphotericFrame(timeSec) {
+    if (!ampCtx) return;
+    const t = clamp01(state.ampT);
+    // Slider illustrates loss of solid and highlights the limiting coordination environment.
+    ampCtx.cage.material.opacity = .14+.73*t+.06*Math.sin(timeSec*2);
+    const count = state.medium === 'neutral' ? 32 : Math.round(32*(1-t));
+    ampCtx.solid.forEach((grain,i) => {grain.visible=(i*13)%32<count;});
   }
 
   /* ===========================================================
@@ -1066,21 +847,6 @@
     ctx.textAlign = 'left';
     ctx.fillText('Z/r (×10⁻² pm⁻¹)', padL, 14);
 
-    // 虚线标注高极化两性区参考线
-    const threshY = padT + ph - (4.2 / maxV) * ph;
-    ctx.save();
-    ctx.setLineDash([4, 3]);
-    ctx.strokeStyle = 'rgba(45,212,191,0.55)';
-    ctx.beginPath();
-    ctx.moveTo(padL, threshY);
-    ctx.lineTo(w - padR, threshY);
-    ctx.stroke();
-    ctx.restore();
-    ctx.fillStyle = '#5eead4';
-    ctx.font = '9.5px "Inter", "Microsoft YaHei UI", sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('强极化两性区', padL + 4, threshY - 4);
-
     const slotW = pw / Data.IONIC_POTENTIAL.length;
     const barW = Math.min(48, slotW * 0.56);
 
@@ -1104,7 +870,7 @@
 
       ctx.fillStyle = '#94a3b8';
       ctx.font = '9.5px "Inter", "Microsoft YaHei UI", sans-serif';
-      const shortLbl = i === 0 ? '离子强碱' : (i === 1 ? '中强碱' : '共价两性');
+      const shortLbl = it.r + ' pm';
       ctx.fillText(shortLbl, cx, padT + ph + 26);
     });
   }
@@ -1157,7 +923,7 @@
             <button type="button" data-med="base" class="${state.medium === 'base' ? 'is-active' : ''}">加 NaOH</button>
           </div>
           <div style="display:inline-flex;align-items:center;gap:8px;flex:1 1 120px;min-width:110px;">
-            <input type="range" id="mtRngAmp" min="0" max="1" step="0.01" value="${state.ampT}" aria-label="极化与断键进度" style="min-width:80px;flex:1 1 auto;">
+            <input type="range" id="mtRngAmp" min="0" max="1" step="0.01" value="${state.ampT}" aria-label="配位轮廓与沉淀溶解示意进度" style="min-width:80px;flex:1 1 auto;">
             <span class="dock-val tabular" id="mtValAmp">${Math.round(state.ampT * 100)}%</span>
           </div>
         </div>
@@ -1255,18 +1021,18 @@
       const med = Data.AMPHOTERIC_STATES[state.medium] || Data.AMPHOTERIC_STATES.neutral;
       ui.setHeader(`铝的两性：${med.label}`, med.subtitle);
       ui.setLegend([
-        { color: '#2dd4bf', label: 'Al³⁺ / Al–O 键' },
+        { color: '#2dd4bf', label: 'Al–O 方向' },
         { color: '#ef4444', label: 'O（OH⁻/H₂O）' },
-        { color: '#f43f5e', label: '加酸断键' },
-        { color: '#38bdf8', label: '配位络离子' }
+        { color: '#e2e8f0', label: '底部沉淀' },
+        { color: '#38bdf8', label: '配位轮廓' }
       ]);
 
       $('mtChartTitle').textContent = '阳离子离子势 Z / r 对比';
-      $('mtChartNote').textContent = 'Al(OH)₃ 与酸及强碱都能反应。比较不同介质中铝的存在形式。';
-      $('mtInfoTitle').textContent = '两性键型与配位状态';
+      $('mtChartNote').textContent = '按六配位近似半径比较电荷数与半径之比，不能由某个阈值判定两性。拖动滑杆突出终态构型，酸或强碱过量时底部沉淀逐渐消失。百分数仅表示演示进度。';
+      $('mtInfoTitle').textContent = '两性与配位状态';
       $('mtKvList').innerHTML = `
         <div class="kv-item"><span>当前介质</span><span>${med.label}</span></div>
-        <div class="kv-item"><span>键型变化</span><span>${med.bondStatus}</span></div>
+        <div class="kv-item"><span>微观变化</span><span>${med.bondStatus}</span></div>
         <div class="kv-item"><span>空间配位</span><span>${med.coordination}</span></div>
         <div class="kv-item"><span>溶液状态</span><span>${med.productNote}</span></div>
       `;

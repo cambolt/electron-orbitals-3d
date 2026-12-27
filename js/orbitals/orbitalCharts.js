@@ -183,6 +183,30 @@
     const def = OrbitalLab.Math.HYBRID_DEFS[hybridType] || OrbitalLab.Math.HYBRID_DEFS.sp3;
     const { ctx, w, h } = setupHiDPICanvas(canvas);
 
+    if (def.dPercent !== '0%') {
+      // VSEPR geometry alone does not establish promotion into main-group d orbitals.
+      const vectors = def.directions, n = vectors.length;
+      const names = n === 5 ? ['赤道1','赤道2','赤道3','轴1','轴2'] : ['+x','−x','+y','−y','+z','−z'];
+      const cw = w / (n+1), ch = h / (n+1);
+      ctx.save();
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      vectors.forEach((u,i) => {
+        ctx.fillStyle = '#a7cdeb';
+        ctx.fillText(names[i],cw*.5,ch*(i+1.5),cw-2);
+        ctx.fillText(names[i],cw*(i+1.5),ch*.5,cw-2);
+        vectors.forEach((v,j) => {
+          const dot = u.reduce((r,c,k)=>r+c*v[k],0);
+          const angle = Math.round(Math.acos(Math.max(-1,Math.min(1,dot)))*180/Math.PI);
+          ctx.fillStyle = i===j ? '#6c8398' : angle===180 ? '#ffc574' : '#80efdb';
+          ctx.fillText(i===j ? '·' : angle+'°',cw*(j+1.5),ch*(i+1.5),cw-2);
+        });
+      });
+      ctx.restore();
+      return;
+    }
+
     const padT = 18;
     const padB = 26;
     const ph = h - padT - padB;

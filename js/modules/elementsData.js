@@ -16,7 +16,7 @@
       featured: [
         { id: 'N_energy_history', label: '★ 含氮高能分子与安全发展史（4期）' },
         { id: 'NO3', label: 'NO₃⁻ 离域大 π 键 Π₄⁶' },
-        { id: 'NH4', label: 'NH₃ → NH₄⁺ 配位键形成' },
+        { id: 'NH4', label: 'NH₄⁺ 的等价键' },
         { id: 'N2', label: 'N₂ 叁键高稳定性' }
       ],
       legend: [
@@ -32,7 +32,7 @@
           equation: 'N₂ + 3H₂ ⇌ 2NH₃（高温高压、催化剂）',
           coreConclusion: '氨气分子呈三角锥形（键角 107°），极易溶于水显弱碱性，是典型碱性气体与氮肥工业源头。',
           microTheory: 'N 原子采取 sp³ 杂化，4 个杂化轨道中 1 个被孤对电子占据。孤对电子云更肥大、斥力强于成键电子对，把理想正四面体 109.5° 压缩到 107°。',
-          examAndApp: '易错点：NH₃ 是非电解质，其水溶液氨水因生成 NH₃·H₂O 部分电离出 OH⁻ 才显碱性；N 处于 −3 最低价，只具还原性。',
+          examAndApp: 'NH₃ 是非电解质。NH₃ + H₂O ⇌ NH₄⁺ + OH⁻ 使氨水显碱性。氮处于 −3 价，可以被氧化。不能仅凭一个元素的价态断定整个物质只具一种反应性质。',
           bridge: { label: '下一讲：查看 NH₃·H₂O 弱碱成因', topic: 'acidbase', options: { subMode: 'strength', caseId: 'bases_compare' } }
         },
         NH4: {
@@ -55,10 +55,10 @@
         NO: {
           id: 'NO', formula: 'NO', name: '一氧化氮', valence: 2, cat: 2,
           shape: '直线型', angle: '双原子分子无键角', hybrid: '含未成对单电子',
-          equation: '2NO + O₂ = 2NO₂（常温自发快速）',
-          coreConclusion: 'NO 是无色难溶于水的气体，因含奇数个价电子而极不稳定，遇氧气立即被氧化为红棕色 NO₂。',
-          microTheory: 'N 与 O 的总价电子数为 5 + 6 = 11，分子中必然存在 1 个未成对单电子（自由基特征），因此反应活化能极低，无需点燃即可与 O₂ 化合。',
-          examAndApp: '易错点：实验室收集 NO 只能用排水法而不能用排空气法；汽车尾气中 NO 可与 NH₃ 发生归中反应脱硝。',
+          equation: '2NO + O₂ = 2NO₂（常温，速率随浓度变化）',
+          coreConclusion: 'NO 为无色、微溶于水的气体。在空气中可被氧气氧化为红棕色 NO₂。',
+          microTheory: 'NO 有 11 个价电子，基态有一个未成对电子。奇数电子能提示自由基性质，反应快慢还取决于反应途径、温度与浓度。',
+          examAndApp: '排空气法会使 NO 接触氧气。工业尾气脱硝中，氨可在催化条件下还原氮氧化物。',
           bridge: { label: '前往专题 4：NH₃ + NO 归中脱硝动画', topic: 'redox', options: { kind: 'comproportionation', reactionId: 'nh3_no' } }
         },
         NO2: {
@@ -66,8 +66,8 @@
           shape: 'V 形（折线型）', angle: '134°', hybrid: 'sp²（离域 π 键）',
           equation: '3NO₂ + H₂O = 2HNO₃ + NO',
           coreConclusion: 'NO₂ 为红棕色有毒气体，存在二聚平衡 2NO₂ ⇌ N₂O₄（正反应放热），且溶于水时发生歧化反应。',
-          microTheory: 'N 上 1 个未成对单电子所在的杂化轨道对成键电子排斥力较弱（弱于完整孤对电子），因此键角被张开至 134°，远大于 SO₂（119°）。',
-          examAndApp: '高频考点：加压或降温时 2NO₂ ⇌ N₂O₄ 正向移动，气体颜色先加深后变浅（加压瞬间浓度增大）。',
+          microTheory: 'NO₂ 有 17 个价电子，两条 N–O 键等价。气相分子键角约 134°，大于 SO₂ 的约 119°。单点只表示存在未成对电子，不指定它的位置。',
+          examAndApp: '恒温压缩时，NO₂ 浓度先上升，随后因二聚而部分回落。恒容降温也有利于放热的二聚方向，却没有压缩引起的浓度突升。',
           bridge: { label: '前往专题 4：演示 NO₂ + H₂O 歧化', topic: 'redox', options: { kind: 'disproportionation', reactionId: 'no2_h2o' } }
         },
         NO3: {
@@ -83,7 +83,7 @@
           isCompare: true,
           shape: '成键与断键的能量收支', angle: '946 kJ/mol', hybrid: '键能差放热与气体膨胀',
           equation: '断键吸能，成键放能。放热反应的 ΔH < 0。',
-          coreConclusion: '含氮高能分子快速释放能量的本质：反应物中脆弱的 N–O 或 N–N 单键断裂，瞬间重组为自然界最牢固之一的 N≡N 叁键，释放巨大键能差并产生大量气体！',
+          coreConclusion: '断键需要吸能，成键会释放能量。形成 N₂ 的过程可能放出较多能量，但总焓变要比较所有反应物和产物，不能由一条键或含氮与否判断反应快慢。',
           microTheory: '（拖动底部时间轴切换 4 个历史阶段：古代黑火药 → 诺贝尔安全稳定化 → 哈伯-博施氮肥 → 现代汽车安全气囊）',
           examAndApp: '安全与伦理：同一氮化学既造就了工程爆破，也催生了养活全球数十亿人的氮肥工业与毫秒级保护生命的安全气囊；本演示仅讲解热力学原理与科学史，严禁任何危险实验模仿。'
         }
@@ -123,9 +123,9 @@
           isCompare: true,
           shape: '双原子小分子 vs 八元皇冠环', angle: 'O₂ 无键角，S₈ 约 108°', hybrid: '2p–2p π 键 vs 3p 单键成环',
           equation: '常温下氧为气态、硫为固态。常压沸点分别约为 −183 °C 和 445 °C。',
-          coreConclusion: '同为 VIA 族元素，氧在常温下是无色气体 O₂，硫却是淡黄色固体 S₈。根本原因在于 2p 与 3p 电子云尺寸及 π 键重叠能力的巨大差异。',
+          coreConclusion: '常温常压下氧气由 O₂ 分子构成，常见的斜方硫由 S₈ 分子构成。分子结构与分子间作用共同影响物态。',
           microTheory: 'O 原子半径小（66 pm），2p 电子云紧凑，能形成稳定的 p–p π 键构成双原子 O=O 小分子，色散力极弱；S 原子半径大（104 pm），3p 电子云弥散、键长较长，难以有效肩并肩形成 π 键，转而以两条坚固的 S–S σ 单键相互连接并闭合成 8 原子皇冠环 S₈（相对分子质量 256，色散力极大）。',
-          examAndApp: '规律推广：同主族第二周期元素（N、O、C）易形成多重 π 键小分子（N₂、O₂、CO₂）；第三周期（P、S、Si）则偏好单键成环或网状大分子（P₄、S₈、SiO₂）。'
+          examAndApp: '成键倾向有适用范围。P₄ 和 S₈ 是有限分子，石英中的 Si–O 骨架则向三维延伸。硫蒸气中还可有多种分子。'
         },
         H2O_H2S: {
           id: 'H2O_H2S', formula: 'H₂O/H₂S', name: 'H₂O 与 H₂S 对比', valence: -2, cat: 0,
@@ -134,14 +134,14 @@
           equation: '沸点：H₂O (100°C) >> H₂S (−60.7°C)',
           coreConclusion: 'H₂O 沸点比 H₂S 高出 160°C 以上，且键角更大（104.5° vs 92.1°），这是电子云半径与电负性共同作用的结果。',
           microTheory: '① 电负性：O (3.44) >> S (2.58)，O–H 键极性极强，使 H₂O 间能形成强氢键（如图黄色虚线）；S 电负性低、半径大，H₂S 分子间几乎无氢键。② 键角：O 半径小、成键电子对靠近中心斥力大，键角张开；S 电子云弥散，成键电子对远离中心，键角收缩接近纯 p 轨道的 90°。',
-          examAndApp: '易错点：稳定性由共价键强弱决定（H₂O > H₂S），而熔沸点由分子间作用力（氢键、色散力）决定，两者不可混淆。'
+          examAndApp: '讨论热稳定性要说明分解途径。比较这两种分子物质的沸点，应关注分子间作用，尤其是水分子间的氢键。'
         },
         H2O: {
           id: 'H2O', formula: 'H₂O', name: '水分子', valence: -2, cat: 0,
           shape: 'V 形（2 对孤对电子）', angle: '104.5°', hybrid: 'sp³',
-          equation: '2H₂ + O₂ = 2H₂O',
+          equation: '2H₂ + O₂ → 2H₂O（点燃）',
           coreConclusion: '极性极强的 V 形分子，广泛存在的分子间氢键赋予水异常高的沸点、比热容以及结冰体积膨胀的特性。',
-          microTheory: 'O 原子采取 sp³ 杂化，两对孤对电子压缩键角至 104.5°；H 原子几乎裸露质子，与相邻水分子的 O 孤对电子形成静电型氢键。',
+          microTheory: '水分子中氧有两对孤电子对，H–O–H 键角约 104.5°。O–H 键的 H 端带部分正电，可与邻近水分子的氧形成氢键，氢仍与原来的氧共价相连。',
           examAndApp: '生活应用：水能作为良好极性溶剂溶解大多数离子晶体与极性分子，是溶液酸碱电离的舞台。'
         },
         H2O2: {
@@ -149,23 +149,23 @@
           shape: '半开书本形（非共面）', angle: '二面角 111°', hybrid: 'sp³',
           equation: '2H₂O₂ = 2H₂O + O₂↑（MnO₂ 催化）',
           coreConclusion: 'H₂O₂ 含脆弱的 O–O 过氧键，处于 −1 中间价态，既可作氧化剂漂白杀菌，也可作还原剂放氧气。',
-          microTheory: '两个 O 原子上的孤对电子在共面时排斥最大，因此分子沿 O–O 轴扭转为二面角约 111° 的“翻书型”极性结构。',
+          microTheory: '气相 H₂O₂ 的 H–O–O 角约 94.8°。沿 O–O 键看两个 O–H 方向，二面角约 111°。两种角的顶点或参考轴不同。',
           examAndApp: '医疗消毒用 3% 双氧水，遇伤口过氧化氢酶迅速歧化分解产生 O₂ 泡沫。',
           bridge: { label: '前往专题 4：查看 H₂O₂ 分解歧化动画', topic: 'redox', options: { kind: 'disproportionation', reactionId: 'h2o2_dec' } }
         },
         O2: {
           id: 'O2', formula: 'O₂', name: '氧气', valence: 0, cat: 1,
-          shape: '直线型', angle: '双原子分子无键角', hybrid: '双键（紧凑 2p 重叠）',
-          equation: '3O₂ ⇌ 2O₃（高压放电）',
+          shape: '直线型', angle: '双原子分子无键角', hybrid: '键级 2，基态三重态',
+          equation: '3O₂ → 2O₃（放电）',
           coreConclusion: '氧气是地球生命呼吸与氧化反应的基石，常温为气体。',
-          microTheory: 'O 原子半径小、电子云紧凑，稳定形成双键双原子小分子，分子间仅存在较弱的色散力。',
+          microTheory: 'O=O 表示键级为 2。基态 O₂ 有两个未成对电子，具有顺磁性，简单双键图不能显示这种电子排布。',
           examAndApp: '同素异形体转化（O₂ ↔ O₃）属于化学变化而非物理变化。'
         },
         S8: {
           id: 'S8', formula: 'S₈', name: '斜方硫 · 八元皇冠环', valence: 0, cat: 1,
           isCompare: true,
           shape: 'D4d 折皱皇冠环', angle: '108°', hybrid: 'sp³（8 条 S–S σ 单键）',
-          equation: 'S₈(正交硫，脆) ⇌ S₈(单斜硫) ⇌ Sₙ(链状弹性硫)',
+          equation: '斜方硫和单斜硫均含 S₈ 环，晶体堆积不同。弹性硫含链状结构。',
           coreConclusion: '常温下最稳定的硫单质是由 8 个 S 原子首尾相连折皱而成的“皇冠环”分子 S₈，易溶于 CS₂。',
           microTheory: '每个 S 原子以 2 条 S–S 单键连接邻近硫原子，另有 2 对孤对电子，为了减小相邻硫原子孤对电子排斥，环发生上下交替折皱（4 上 4 下），键角 108°、二面角 98°。',
           examAndApp: '硫单质处于 0 价中间价态，兼具弱氧化性（如与 Cu、Fe 反应生成低价 Cu₂S、FeS）和还原性（在氧气中燃烧生成 SO₂）。'
@@ -201,8 +201,8 @@
           shape: '正四面体', angle: '109.5°', hybrid: 'sp³',
           equation: 'Cu + 2H₂SO₄(浓) = CuSO₄ + SO₂↑ + 2H₂O（加热）',
           coreConclusion: 'SO₄²⁻ 为高度对称的正四面体结构，S 处于 +6 最高价；浓硫酸具备吸水性、脱水性和强氧化性三大特征。',
-          microTheory: 'S 与 4 个 O 原子形成等价的四面体骨架，负电荷均匀分散于 4 个氧原子上，使 H₂SO₄ 成为工业之母级强酸。',
-          examAndApp: '工业检验 SO₄²⁻ 须先加稀盐酸酸化排除 Ag⁺、CO₃²⁻、SO₃²⁻ 干扰，再滴加 BaCl₂ 溶液。'
+          microTheory: '理想游离 SO₄²⁻ 的四条 S–O 键等价。硫酸第一步在稀水溶液中近乎完全电离，第二步 HSO₄⁻ ⇌ H⁺ + SO₄²⁻ 需考虑平衡。',
+          examAndApp: '常规检验先加稀盐酸，若有沉淀先分离。再向清液加 BaCl₂ 溶液，观察有无白色沉淀。注意排查氧化剂等其他干扰。'
         }
       },
       edges: [
@@ -250,7 +250,7 @@
           shape: '直线型极性分子', angle: '双原子分子无键角', hybrid: '极性共价单键',
           equation: 'H₂ + Cl₂ = 2HCl（点燃或光照）',
           coreConclusion: 'HCl 极易溶于水并 在稀溶液中近似完全电离为 H₃O⁺ 与 Cl⁻（1:500 喷泉实验），是高中最重要的强酸之一。',
-          microTheory: 'Cl 原子半径（99 pm）明显大于 F（71 pm），H–Cl 键长较长（127 pm）、键能（431 kJ/mol）低于 H–F（565 kJ/mol），在水合作用推动下完全断裂电离。',
+          microTheory: 'H–Cl 气相均裂键能低于 H–F。水中发生的是质子转移，还要考虑溶剂化等因素，稀盐酸中 HCl 近似完全电离。',
           examAndApp: '对比 HF：虽然 F 电负性更大，但 H–F 键太牢导致 HF 反而是弱酸，而 HCl、HBr、HI 均为强酸！',
           bridge: { label: '前往专题 3：查看 HF vs HCl 键能对比', topic: 'acidbase', options: { subMode: 'strength', caseId: 'hx_acids' } }
         },
@@ -258,17 +258,17 @@
           id: 'HBr', formula: 'HBr', name: '溴化氢', valence: -1, cat: 0,
           shape: '直线型极性分子', angle: '双原子分子无键角', hybrid: '极性单键（键长更长）',
           equation: 'HBr + H₂O = H₃O⁺ + Br⁻（完全电离）',
-          coreConclusion: 'HBr 键长（141 pm）更长、键能（366 kJ/mol）更小，酸性强于 HCl，还原性也更强（易被浓硫酸氧化为 Br₂）。',
-          microTheory: '随着卤素电子云增大，与 H 1s 轨道的重叠程度减弱，导致 H–X 键越来越易断，酸性按 HF << HCl < HBr < HI 递增。',
+          coreConclusion: 'H–Br 键长约 141 pm，气相键解离能约 366 kJ/mol。HBr 和 HCl 在稀水溶液中都是强酸。Br⁻ 比 Cl⁻ 更易被氧化。',
+          microTheory: '沿 HF 到 HI，气相 H–X 键解离能降低。水中的电离还受溶剂化影响，水的拉平效应使等浓度稀 HCl 和 HBr 的 pH 接近。',
           examAndApp: '易错点：实验室制 HBr 不能用浓硫酸与 NaBr 反应（会产生红棕色 Br₂ 和 SO₂ 副产物），应改用浓磷酸。'
         },
         Cl2: {
           id: 'Cl2', formula: 'Cl₂', name: '氯气', valence: 0, cat: 1,
           shape: '直线型', angle: '双原子分子无键角', hybrid: '非极性单键',
           equation: 'Cl₂ + H₂O ⇌ HCl + HClO',
-          coreConclusion: '黄绿色剧毒气体，密度比空气大，溶于水发生可逆歧化反应形成含 7 种微粒（3 分子 4 离子）的新制氯水。',
-          microTheory: 'Cl–Cl 键能（243 kJ/mol）相对适中，使氯气在常温下既能氧化金属与非金属，也能在碱液中剧烈歧化。',
-          examAndApp: '工业上通过氯气通入冷的 NaOH 溶液制备 84 消毒液，通入热的浓碱则制氯酸钾。',
+          coreConclusion: '氯气溶于水可发生可逆歧化。新制氯水常按 Cl₂、H₂O、HClO、H⁺、Cl⁻、ClO⁻、OH⁻ 七种主要微粒分析，实际分布随条件变化。',
+          microTheory: '氯与碱反应时，部分氯的氧化数从 0 降到 −1，另一部分升高。产物分布与温度、浓度等条件有关。',
+          examAndApp: '冷稀 NaOH 与氯气生成 NaCl 和 NaClO，热浓 NaOH 条件下主要生成 NaCl 和 NaClO₃。钠盐体系中没有钾来源。',
           bridge: { label: '前往专题 4：Cl₂ + OH⁻ 冷/热双路径歧化', topic: 'redox', options: { kind: 'disproportionation', reactionId: 'cl2_oh' } }
         },
         Br2: {
@@ -283,17 +283,17 @@
           id: 'HClO', formula: 'HClO', name: '次氯酸', valence: 1, cat: 3,
           shape: 'V 形（极弱酸）', angle: '103°', hybrid: 'sp³（O 为中心）',
           equation: '2HClO = 2HCl + O₂↑（光照）',
-          coreConclusion: '酸性极弱（弱于碳酸），但强氧化性可杀菌消毒、永久漂白；必须避光密封保存。',
+          coreConclusion: 'HClO 是弱酸，酸性弱于碳酸的第一级。其氧化性可以使某些有色物质褪色，光照可促进分解。',
           microTheory: 'HClO 分子中没有额外的非羟基氧（写成 HO–Cl），O–H 键极化程度有限，质子不易离去，且共轭碱 ClO⁻ 负电荷集中在一个 O 上不稳定。',
-          examAndApp: '高能联系：从 HClO 到 HClO₄ 每多一个非羟基氧，酸性增强约 10⁵ 倍！',
+          examAndApp: '同一中心元素的这组含氧酸中，非羟基氧越多，酸性通常越强，增强倍数并不固定。',
           bridge: { label: '前往专题 3：查看含氧酸非羟基氧规律', topic: 'acidbase', options: { subMode: 'strength', caseId: 'oxo_acids' } }
         },
         ClO3: {
           id: 'ClO3', formula: 'ClO₃⁻', name: '氯酸根（HClO₃）', valence: 5, cat: 3,
           shape: '三角锥形', angle: '107°', hybrid: 'sp³（1 对孤对电子）',
           equation: '3Cl₂ + 6OH⁻ = 5Cl⁻ + ClO₃⁻ + 3H₂O（加热）',
-          coreConclusion: '氯气在热碱溶液中歧化生成 ClO₃⁻；含有 2 个非羟基氧，对应 HClO₃ 已是强酸且具强氧化性。',
-          microTheory: 'Cl(+5) 带有高正电性并连接 2 个强吸电子双键氧，使 O–H 电子云大幅向 Cl 端偏移，促进 H⁺ 电离。',
+          coreConclusion: '氯气与热浓碱歧化可生成 ClO₃⁻。氯酸根为三角锥形，三个氧等价。相应的氯酸 HClO₃ 含两个非羟基氧。',
+          microTheory: '氯酸中氯的氧化数为 +5。非羟基氧有吸电子作用，且失去质子后形成的氯酸根可以分散负电荷。',
           examAndApp: '火柴头与烟花中常利用 KClO₃ 的强氧化性，但储存必须严禁撞击与混入还原剂。',
           bridge: { label: '前往专题 4：ClO₃⁻ + Cl⁻ 酸性归中反应', topic: 'redox', options: { kind: 'comproportionation', reactionId: 'clo3_cl' } }
         },
@@ -301,9 +301,9 @@
           id: 'ClO4', formula: 'ClO₄⁻', name: '高氯酸根（HClO₄）', valence: 7, cat: 3,
           shape: '正四面体', angle: '109.5°', hybrid: 'sp³',
           equation: '酸性顺序：HClO < HClO₂ < HClO₃ < HClO₄',
-          coreConclusion: 'Cl(+7) 含 3 个非羟基氧，负电荷在 4 个氧上完全均摊，使 HClO₄ 成为最强的常见无机含氧酸。',
-          microTheory: '3 个末端氧原子极强的吸电子诱导效应抽干了 O–H 键电子密度，使质子几乎无束缚离去；同时高度对称的正四面体共轭碱 ClO₄⁻ 极其稳定。',
-          examAndApp: '记忆口诀（鲍林规则）：含氧酸写成 (HO)ₘROₙ，非羟基氧 n 越大，酸性越强（n=0 弱酸，n=1 中强酸，n=2 强酸，n=3 超强酸）。'
+          coreConclusion: 'HClO₄ 中氯的氧化数为 +7，有三个非羟基氧。失去质子后的 ClO₄⁻ 呈正四面体，四个氧等价。',
+          microTheory: '非羟基氧的吸电子作用与共轭碱的电荷分散有利于质子向水转移。稀水溶液中 HClO₄ 近乎完全电离。',
+          examAndApp: '比较含氧酸要控制中心元素和介质。改变中心元素后，还要考虑电负性等因素。酸性次序也不能直接套用于氧化性。'
         }
       },
       edges: [

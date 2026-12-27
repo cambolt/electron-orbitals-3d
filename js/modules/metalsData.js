@@ -120,9 +120,9 @@
       targetLiquidColor: 0xf472b6,
       meltFactor: 0.04,
       teach: {
-        coreConclusion: 'Li 原子半径最小（152 pm），核对 2s¹ 电子引力最强（I₁ = 520 kJ/mol），因此与水反应最温和。',
-        microTheory: '仅两个电子层使价电子距核较近，失电子活化能较高；加之锂熔点 180.5 °C 较高，反应放热不足以使其熔化成球。',
-        examAndApp: '易错点：Li 的密度比煤油小（0.534 g/cm³），不能保存在煤油中，实验室须密封保存于石蜡油或固体石蜡中。'
+        coreConclusion: '在 Li、Na、K 中，Li 金属半径最小，第一电离能最大。常见演示条件下，锂与水的反应相对缓和，仍然有危险。',
+        microTheory: '第一电离能是气态原子失去电子的能量，不等于金属与水反应的活化能。锂熔点较高，常见条件下散热使它不易熔成小球。',
+        examAndApp: '金属锂密度约 0.534 g/cm³，小于水。观察漂浮和放气时要区分密度与化学变化。仅限虚拟演示。'
       }
     },
     Na: {
@@ -152,7 +152,7 @@
       targetLiquidColor: 0xec4899,
       meltFactor: 0.22,
       teach: {
-        coreConclusion: 'Na 比 Li 多一个电子层，半径增至 186 pm、I₁ 降至 496 kJ/mol，失电子能力显著增强，与水剧烈反应。',
+        coreConclusion: 'Na 比 Li 多一个电子层，第一电离能约 496 kJ/mol。与水反应生成 NaOH 和 H₂。',
         microTheory: '钠熔点仅 97.8 °C 且反应放热迅速，使钠块熔成小球；底部高速逸出的 H₂ 推动钠球四处游动并产生“嘶嘶”声。',
         examAndApp: '经典口诀“浮、熔、游、响、红”分别对应：密度小于水、低熔点放热、气体反冲、反应剧烈、生成强碱 NaOH。'
       }
@@ -173,7 +173,7 @@
       visualR: 0.51,
       intensityLabel: '极剧烈（伴浅紫焰色）',
       equation: '2K + 2H₂O = 2KOH + H₂↑',
-      phenomena: '迅速熔融燃烧、发出轻微爆鸣、伴浅紫色焰色光晕、液面秒变深品红',
+      phenomena: '剧烈放气，可能燃烧并呈浅紫色焰色。含酚酞的水溶液可显红色',
       flameColor: 0xc084fc,
       flameGlow: 0.72,
       sparkCount: 22,
@@ -184,8 +184,8 @@
       targetLiquidColor: 0xdb2777,
       meltFactor: 0.36,
       teach: {
-        coreConclusion: 'K 拥有 4 个电子层，原子半径达 227 pm，I₁ 降至 419 kJ/mol，三者中金属性最强，遇水瞬间燃烧并显浅紫色火焰。',
-        microTheory: '最外层 4s¹ 电子受内层屏蔽效应明显增强，核引力骤降，极易失去形成 K⁺；反应瞬间放出大量热引燃产生的 H₂。',
+        coreConclusion: '钾有四个电子层，第一电离能约 419 kJ/mol。在这三种金属中，钾与水的反应通常最剧烈。',
+        microTheory: '外层 4s 电子受到内层电子的屏蔽。反应可能引发燃烧和飞溅，浅紫色焰色与钾的特征发射有关。',
         examAndApp: '易错点：观察钾的焰色反应（浅紫色）时常需透过蓝色钴玻璃，以滤除微量 Na⁺ 杂质带来的强黄光干扰。'
       }
     }
@@ -206,53 +206,53 @@
       id: 'neutral',
       label: '中性沉淀 Al(OH)₃',
       shortLabel: '中性 Al(OH)₃',
-      subtitle: '高离子势 Al³⁺（Z/r = 5.56）强烈极化周围 3 个 OH⁻ 电子云',
-      equation: 'H⁺ + AlO₂⁻ + H₂O ⇌ Al(OH)₃ ⇌ Al³⁺ + 3OH⁻',
-      bondStatus: 'Al–O 与 O–H 键强接近（势均力敌）',
-      coordination: '平面三角/略锥形（3 个极化 OH⁻）',
+      subtitle: '以三水铝石为例，观察六个共享羟基。滑杆突出配位轮廓。',
+      equation: '固体局部计数　每个 Al 周围有 6 个共享羟基，折合 6 × ½ = 3',
+      bondStatus: '羟基桥连相邻的铝中心',
+      coordination: '六配位，近似八面体',
       productNote: '白色胶状沉淀，难溶于水',
       teach: {
-        coreConclusion: 'Al(OH)₃ 同时存在酸式电离与碱式电离平衡，是典型的两性氢氧化物。',
-        microTheory: 'Al³⁺ 电荷高达 +3 且半径仅 54 pm，离子势高达 5.56×10⁻² pm⁻¹，强烈拉拽 OH⁻ 中的电子云，使 Al–O 键具显著共价性并削弱 O–H 键，导致两条键断裂难度相当。',
+        coreConclusion: 'Al(OH)₃ 与强酸或强碱都能反应。两性由反应事实判定。',
+        microTheory: '以三水铝石晶体说明局部结构。羟基由相邻两个铝共享，化学式只给出组成比。新制胶状沉淀的有序程度与晶体不同。',
         examAndApp: '应用：明矾 KAl(SO₄)₂·12H₂O 水解生成胶状 Al(OH)₃，表面积大、吸附能力强，可用于净水。'
       }
     },
     acid: {
       id: 'acid',
       label: '加盐酸 HCl',
-      shortLabel: '加 HCl（碱式）',
-      subtitle: 'H⁺ 进攻 OH⁻ 氧端：Al–O 键断裂，生成 Al³⁺ 与 3H₂O',
+      shortLabel: '过量 HCl',
+      subtitle: '足量酸使沉淀溶解。上方显示强酸性条件下的水合离子，底部白点示意剩余固体。',
       equation: 'Al(OH)₃ + 3H⁺ = Al³⁺ + 3H₂O',
-      bondStatus: 'Al–O 键断裂（虚线示意），新生成 O–H 键',
-      coordination: 'Al³⁺ 释放 + 3 个游离 H₂O 分子',
+      bondStatus: '羟基接受质子，铝以水合离子存在',
+      coordination: '[Al(H₂O)₆]³⁺ 近似八面体',
       productNote: '沉淀溶解，溶液呈无色澄清（含 Al³⁺）',
       teach: {
-        coreConclusion: '在强酸性介质中，Al(OH)₃ 显碱性，发生碱式电离方向移动并溶解为 Al³⁺。',
-        microTheory: '大量 H⁺ 与 OH⁻ 的氧孤对电子结合成稳定的水分子 H₂O，促使 Al–O 键受拉断裂，三个水分子脱离中心 Al³⁺。',
+        coreConclusion: '在强酸性介质中，Al(OH)₃ 消耗 H⁺，表现出碱性。',
+        microTheory: '净离子方程式中的 Al³⁺ 是水合离子的简写。若显式计入第一水合层，可写作 Al(OH)₃ + 3H⁺ + 3H₂O → [Al(H₂O)₆]³⁺。',
         examAndApp: '易错点：实验室制取 Al(OH)₃ 沉淀不能用强酸或过量强碱，而常用可溶性铝盐与过量氨水反应。'
       }
     },
     base: {
       id: 'base',
       label: '加 NaOH',
-      shortLabel: '加 NaOH（酸式）',
-      subtitle: 'O–H 键削弱并发生配位加合：生成四面体 [Al(OH)₄]⁻',
+      shortLabel: '过量 NaOH',
+      subtitle: '强碱过量时形成四羟基合铝酸根。滑杆示意沉淀溶解。',
       equation: 'Al(OH)₃ + OH⁻ = [Al(OH)₄]⁻（传统简写：AlO₂⁻ + 2H₂O）',
-      bondStatus: 'O–H 键极化断裂 / 外来 OH⁻ 配位键形成',
-      coordination: '正四面体 [Al(OH)₄]⁻ 络离子（sp³ 配位）',
+      bondStatus: '羟基配位，生成可溶阴离子',
+      coordination: '[Al(OH)₄]⁻ 近似四面体',
       productNote: '沉淀溶解，溶液澄清并显强碱性',
       teach: {
         coreConclusion: '在强碱性介质中，Al(OH)₃ 显酸性，结合 OH⁻ 形成可溶性四羟基合铝酸根 [Al(OH)₄]⁻。',
-        microTheory: '强极化作用下 O–H 键易断，同时空轨道丰富的 Al³⁺ 可接受外来 OH⁻ 的孤对电子形成四配位正四面体结构；教材亦保留 AlO₂⁻ + 2H₂O 的等效传统写法。',
+        microTheory: '强碱中 OH⁻ 作为配体，铝的氧化数仍为 +3。水溶液中用 [Al(OH)₄]⁻ 描述主要配离子，AlO₂⁻ + 2H₂O 只是计量上的等效写法。',
         examAndApp: '高考提醒：向 [Al(OH)₄]⁻ 溶液中逐滴加盐酸，先产生白色沉淀，盐酸过量后沉淀溶解；但通入过量 CO₂ 只生成沉淀不溶解。'
       }
     }
   };
 
   const TEACH_PERIOD3 = {
-    coreConclusion: '同周期从左到右（Na → Mg → Al），核电荷递增、原子半径递减，失去全部价电子越来越难，金属性依次减弱。',
+    coreConclusion: '第三周期 Na、Mg、Al 的金属半径依次减小，金属性依次减弱。第一电离能在 Mg 到 Al 之间出现下降。',
     microTheory: '电子层数同为 3 层，核电荷由 +11 增至 +13 使引力增强；同时 Mg 价电子排布为 3s² 全充满稳定构型，导致其第一电离能 I₁（738 kJ/mol）反常高于 Al（578 kJ/mol），但 Al 失去 3 个电子的总电离能（5139 kJ/mol）远大于 Mg（2189 kJ/mol）与 Na（496 kJ/mol）。',
-    examAndApp: '高频考点：不能仅凭 I₁ 判断 Mg 与 Al 的金属性强弱，必须结合金属与水/酸反应的剧烈程度、氢氧化物碱性强弱以及总电离能综合评价。'
+    examAndApp: '比较这三种元素的金属性时，可结合最高价氧化物对应水化物的碱性。氧化膜会影响反应现象。移去的电子数不同，累计电离能不能直接作为金属性标尺。'
   };
 
   ChemLab.MetalsData = {

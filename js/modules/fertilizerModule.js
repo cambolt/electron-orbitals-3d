@@ -88,7 +88,7 @@
       const p = V(Math.cos(a) * r, Math.sin(a) * r, 0);
       dirs.push(p.clone().normalize());
       g.add(createFertAtom('O', p, 0.96 * s, 'O'));
-      g.add(Core.createBondCylinder(V(0, 0, 0), p, 0.068 * s, bondCol || 0x94a3b8, i === 0 ? 2 : 1));
+      g.add(Core.createBondCylinder(V(0, 0, 0), p, 0.068 * s, bondCol || 0x94a3b8, 1));
     }
     if (state.subMode !== 'synthetic' || state.synthId !== 'NPK') g.add(Core.createAngleArc(dirs[0], dirs[1], 0.72 * s, '120°', 0xfde047));
     if (showPi) {
@@ -120,10 +120,10 @@
     dirs.forEach((u, i) => {
       const p = u.clone().multiplyScalar(d);
       g.add(createFertAtom(outerSym, p, (outerSym === 'H' ? 0.78 : 0.94) * s, outerLbl));
-      const order = (centerSym === 'P' && i === 0 && (addHCount || 0) > 0) ? 2 : 1;
+      const order = 1; // connectivity only
       g.add(Core.createBondCylinder(V(0, 0, 0), p, 0.068 * s, bondCol || 0x94a3b8, order));
       if (addHCount && i >= 4 - addHCount) {
-        const hp = p.clone().addScaledVector(u, 0.72 * s).add(V(0, -0.25 * s, 0.18 * s));
+        const hp = p.clone().addScaledVector(u, 0.26 * s).addScaledVector(V(0,1,0).cross(u).normalize(), 0.72*s);
         g.add(createFertAtom('H', hp, 0.68 * s, 'H'));
         g.add(Core.createBondCylinder(p, hp, 0.052 * s, 0xe2e8f0, 1));
       }
@@ -139,8 +139,8 @@
     const s = scaleAll || 1.0;
     const cP = V(0, 0.15 * s, 0);
     const oP = V(0, 1.38 * s, 0);
-    const nL = V(-1.22 * s, -0.58 * s, 0);
-    const nR = V(1.22 * s, -0.58 * s, 0);
+    const nL = V(-1.22 * s, (0.15 - 1.22/Math.sqrt(3)) * s, 0);
+    const nR = V(1.22 * s, (0.15 - 1.22/Math.sqrt(3)) * s, 0);
     g.add(createFertAtom('C', cP, 1.05 * s, 'C'));
     g.add(createFertAtom('O', oP, 0.98 * s, 'O'));
     g.add(createFertAtom('N', nL, 1.02 * s, 'N'));
@@ -149,12 +149,10 @@
     g.add(Core.createBondCylinder(cP, nL, 0.072 * s, 0x94a3b8, 1));
     g.add(Core.createBondCylinder(cP, nR, 0.072 * s, 0x94a3b8, 1));
 
-    const hs = [
-      [nL, V(-1.95 * s, -0.15 * s, 0.12 * s)],
-      [nL, V(-1.42 * s, -1.48 * s, -0.1 * s)],
-      [nR, V(1.95 * s, -0.15 * s, -0.12 * s)],
-      [nR, V(1.42 * s, -1.48 * s, 0.1 * s)]
-    ];
+    const hs = [nL,nR].flatMap(n => [-1,1].map(sign => {
+      const nh = cP.clone().sub(n).normalize().applyAxisAngle(V(0,0,1),sign*2*Math.PI/3);
+      return [n,n.clone().addScaledVector(nh,0.92*s)];
+    }));
     hs.forEach(([np, hp]) => {
       g.add(createFertAtom('H', hp, 0.72 * s, 'H'));
       g.add(Core.createBondCylinder(np, hp, 0.052 * s, 0xe2e8f0, 1));
@@ -173,7 +171,7 @@
     const hDirs = [];
     for (let i = 0; i < 3; i++) {
       const a = (i * Math.PI * 2) / 3;
-      const hp = V(Math.cos(a) * 0.92 * s, -0.35 * s, Math.sin(a) * 0.92 * s);
+      const hp = V(Math.cos(a) * 0.92 * s, nP.y - Core.pyramidDrop(0.92 * s), Math.sin(a) * 0.92 * s);
       hDirs.push(hp.clone().sub(nP));
       g.add(createFertAtom('H', hp, 0.72 * s, 'H'));
       g.add(Core.createBondCylinder(nP, hp, 0.055 * s, 0xe2e8f0, 1));
@@ -424,20 +422,22 @@
       const ca2 = createFertAtom('Ca', V(2.35, 0.55, -0.25), 1.05, 'Ca²⁺');
       root.add(ca1, ca2);
 
-      // 两个外来质子 H+ 与双键示意
-      const h1 = createFertAtom('H', V(-0.95, 1.85, 0.55), 0.78, 'H⁺');
-      const h2 = createFertAtom('H', V(0.95, 1.85, -0.55), 0.78, 'H⁺');
-      root.add(h1, h2);
-
-      const bondC1 = Core.createBondCylinder(V(-1.1, 0.35, 0.1), V(-2.0, 0.5, 0.2), 0.055, 0x84cc16, 'dashed');
-      const bondC2 = Core.createBondCylinder(V(1.1, 0.35, -0.1), V(2.0, 0.5, -0.2), 0.055, 0x84cc16, 'dashed');
-      root.add(bondC1, bondC2);
-
-      const lblLow = makeTag('难溶磷矿 PO₄³⁻ + Ca²⁺（晶格紧 · 植物难吸收）', '#fed7aa', 'rgba(249,115,22,0.45)', -2.1, 0, 0, 0.27);
-      const lblHigh = makeTag('硫酸酸化 → H₂PO₄⁻（−1 价水溶 · 过磷酸钙）', '#bbf7d0', 'rgba(34,197,94,0.45)', -2.1, 0, 0, 0.27);
-      root.add(lblLow, lblHigh);
-
-      animCtx = { type: 'synth_P', pIon, ca1, ca2, h1, h2, bondC1, bondC2, lblLow, lblHigh };
+      // Keep each proton and its destination in the same rotating local frame.
+      const protons = [V(-1,1,-1),V(1,1,1)].map(u => {
+        u.normalize();
+        const oxygen = u.clone().multiplyScalar(1.22*1.15);
+        const end = oxygen.clone().addScaledVector(u,.3).addScaledVector(V(0,1,0).cross(u).normalize(),.83);
+        const start = end.clone().addScaledVector(u,1.26);
+        const free = createFertAtom('H', start, .78,'H⁺');
+        const bound = createFertAtom('H', end, .78,'H');
+        const bond = Core.createBondCylinder(oxygen,end,.056,0xe2e8f0,1);
+        pIon.add(free,bound,bond);
+        return {free,bound,bond,start,end};
+      });
+      const lblLow = makeTag('磷酸钙局部 · 钙离子仅示邻近关系', '#fed7aa','rgba(249,115,22,0.45)',-2.1,0,0,.27);
+      const lblHigh = makeTag('H₂PO₄⁻ · 两个氧各结合一个质子', '#bbf7d0','rgba(34,197,94,0.45)',-2.1,0,0,.27);
+      root.add(lblLow,lblHigh);
+      animCtx = {type:'synth_P',pIon,ca1,ca2,protons,lblLow,lblHigh};
     } else if (state.synthId === 'K') {
       // 3x3x3 KCl 离子晶格，外层离子可随滑块水合分离
       const lattice = [];
@@ -479,8 +479,8 @@
       hydGroup.position.set(3.95, 0.25, 0);
       root.add(hydGroup);
 
-      const lblLat = makeTag('KCl 立方晶格（27 离子）', '#e9d5ff', 'rgba(168,85,247,0.45)', -2.2, -0.55, 0, 0.27);
-      const lblHyd = makeTag('水合 K⁺（O 端朝内 · 根系吸收）', '#bae6fd', 'rgba(56,189,248,0.45)', -2.2, 3.65, 0, 0.25);
+      const lblLat = makeTag('KCl 晶格片段（边界未分摊）', '#e9d5ff', 'rgba(168,85,247,0.45)', -2.2, -0.55, 0, 0.27);
+      const lblHyd = makeTag('水合 K⁺ · 只画部分水分子', '#bae6fd', 'rgba(56,189,248,0.45)', -2.2, 3.65, 0, 0.25);
       root.add(lblLat, lblHyd);
 
       animCtx = { type: 'synth_K', lattice, hydGroup, lblHyd };
@@ -502,7 +502,7 @@
         { builder: () => buildTrigonalPlanarIon('N', 'NO₃⁻', 0x3b82f6, 0.58, false), dir: V(-1, 0.5, 0.25) },
         { builder: () => buildTetrahedralIon('P', 'H₂PO₄⁻', 'O', '', 0xf97316, 0.56, 2), dir: V(0.58, -0.52, 0.62) },
         { builder: () => createFertAtom('K', V(0, 0, 0), 0.92, 'K⁺'), dir: V(-0.68, -0.45, -0.58) },
-        { builder: () => createFertAtom('K', V(0, 0, 0), 0.85, 'K⁺'), dir: V(0.75, 0.15, -0.8) },
+        { builder: () => buildTrigonalPlanarIon('N', 'NO₃⁻', 0x3b82f6, 0.5, false), dir: V(0.75, 0.15, -0.8) },
         { builder: () => buildTetrahedralIon('N', 'NH₄⁺', 'H', '', 0x38bdf8, 0.52, 0), dir: V(-0.15, 0.95, -0.5) }
       ];
       specs.forEach((sp, i) => {
@@ -737,16 +737,18 @@
       animCtx.pIon.rotation.y = tSec * 0.28;
       animCtx.ca1.position.x = lerp(-2.05, -3.35, p);
       animCtx.ca2.position.x = lerp(2.05, 3.35, p);
-      animCtx.bondC1.visible = p < 0.55;
-      animCtx.bondC2.visible = p < 0.55;
-      animCtx.h1.position.set(lerp(-1.9, -0.92, p), lerp(2.15, 0.85, p), 0.68);
-      animCtx.h2.position.set(lerp(1.9, 0.92, p), lerp(2.15, -0.78, p), -0.68);
-      animCtx.lblLow.visible = p < 0.5;
-      animCtx.lblHigh.visible = p >= 0.5;
+      animCtx.protons.forEach(({free,bound,bond,start,end}) => {
+        free.position.copy(start).lerp(end,Math.min(1,p/.82));
+        free.visible = p < .82;
+        bound.visible = bond.visible = !free.visible;
+      });
+      animCtx.ca1.visible = animCtx.ca2.visible = p < .82;
+      animCtx.lblLow.visible = p < .82;
+      animCtx.lblHigh.visible = p >= .82;
     } else if (animCtx.type === 'synth_K') {
       const p = smooth(raw);
       animCtx.lattice.forEach((item) => {
-        if (item.shellDist < 0.1) return;
+
         const spread = p * 0.54 * item.shellDist;
         item.atom.position.copy(item.base).addScaledVector(item.dir, spread);
         item.atom.position.x -= 0.72;

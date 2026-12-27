@@ -78,14 +78,14 @@
     HCl: {
       id: 'HCl', name: '盐酸 (强酸)', formula: 'HCl', anion: 'Cl⁻',
       isStrong: true, ka: Infinity,
-      coreConclusion: 'HCl 为典型强酸，20.0 mL 处恰好中和时生成强酸强碱盐 NaCl，溶液呈中性（pH = 7.0）。',
+      coreConclusion: 'HCl 为典型强酸，20.0 mL 处恰好中和时生成强酸强碱盐 NaCl，25 °C 时溶液呈中性（pH ≈ 7.0）。',
       microTheory: '在稀水溶液中 HCl 近似完全电离。指示剂变色对应滴定终点，反应物恰好按计量比反应对应等当点。',
       examAndApp: '电荷守恒：c(H⁺) + c(Na⁺) = c(OH⁻) + c(Cl⁻)；等当点 c(Na⁺) = c(Cl⁻) 且 c(H⁺) = c(OH⁻)。'
     },
     CH3COOH: {
       id: 'CH3COOH', name: '醋酸 (弱酸)', formula: 'CH₃COOH', anion: 'CH₃COO⁻',
       isStrong: false, ka: 1.75e-5,
-      coreConclusion: '醋酸部分电离，滴定初期存在缓冲平台（10 mL 半滴定点 pH = pKa ≈ 4.76）；等当点显碱性（pH ≈ 8.73）。',
+      coreConclusion: '醋酸部分电离，滴定初期存在缓冲平台（10 mL 半滴定点 pH ≈ pKa ≈ 4.76）；等当点显碱性（pH ≈ 8.73）。',
       microTheory: '恰好中和生成 CH₃COONa，CH₃COO⁻ 水解结合 H⁺ 留下过量 OH⁻。滴定突跃偏向碱性区间，因此可选用酚酞（8.2~10.0）指示终点。',
       examAndApp: '物料守恒：c(Na⁺) = c(CH₃COO⁻) + c(CH₃COOH)（20 mL 处）。'
     },

@@ -24,12 +24,19 @@
     </nav>
 
     <div class="topbar-actions">
+      <button id="enterClass" type="button" class="tool-btn" aria-pressed="false" title="教师课堂演示">授课</button>
+      <button id="catalogOpen" class="tool-btn" aria-haspopup="dialog">课程目录</button>
       <button type="button" class="tool-btn" id="btnAutoRotate" title="开启或停止自动旋转" aria-pressed="false">自动旋转</button>
       <button type="button" class="tool-btn" id="btnResetView" title="复位 3D 视角 (R)">复位视角</button>
       <button type="button" class="tool-btn is-active" id="btnTogglePanel" aria-expanded="true" aria-controls="sidePanel">教学面板</button>
     </div>
   </header>
 
+  <dialog id="catalog" aria-labelledby="courseTitle">
+    <div class="catHead"><h2 id="courseTitle">课程目录</h2><button id="catalogClose" aria-label="关闭课程目录">关闭</button></div>
+    <input id="catalogSearch" type="search" placeholder="查找专题或问题，如配平、酯化" aria-label="搜索课程">
+    <div id="catalogList"></div><p id="catalogEmpty" hidden>没有匹配的课程，换一个关键词试试。</p>
+  </dialog>
   <main class="workspace">
     <section class="stage" aria-label="3D 化学交互舞台">
       <div id="viewport"><canvas id="glCanvas" aria-label="三维模型。拖动旋转，双指或滚轮缩放，双击复位。"></canvas></div>
@@ -58,8 +65,23 @@
           <p id="feedback" role="status"></p>
         </div>
       </div>
+      <div class="learning-tools"><button class="ink" id="openCase">实测数据 · 综合题</button><button id="openErrors">错因复盘 · 0</button><button id="openArchive">学习档案</button><button id="compose">教师组卷</button><button id="openMap">学习地图 · 先修与错因练习</button></div>
+      <div id="classHint" role="status" hidden></div>
+      <details id="training">
+        <summary>易错辨析 · 分层变式 <span id="tierCount">0 / 3</span></summary>
+        <div class="tier-body">
+          <p id="tierError"></p><strong id="tierMyth"></strong><p id="tierFix"></p>
+          <div class="levels" role="group" aria-label="本专题分层变式"><button data-level="0">基础</button><button data-level="1">迁移</button><button data-level="2">综合</button></div>
+          <p id="tierQuestion"></p><div id="tierChoices"></div><p id="tierResult" role="status"></p>
+          <div class="tier-nav"><button id="tierReset">重练本专题</button><button id="tierNext">下一档 →</button></div>
+        </div>
+      </details>
       <div id="panelMount"></div>
       <details class="reading"><summary>学习路线与先修概念</summary>
+        <p>课堂演示 · 顶栏“授课”按六步投题，切换课次后可继续操作模型。教学面板可练习 28 组实测数据题。学习档案记录课次和复习日期，个人档案可导出。</p>
+        <p>入门路线 · 点顶栏课程目录，从方程配平、化学计量与离子反应起步。再转入化学能量、速率平衡和电化学。</p>
+        <p>综合训练 · 课程目录顶部有七组原创情境。切换模型后到教学面板分步作答，再核对计算与论证。<a href="practice.html" target="_blank" rel="noopener">综合训练卷 ↗</a></p>
+        <p>进阶路线 · 周期与晶体衔接结构专题。有机反应衔接生命与材料。实验探究、工业与环境、定量分析用于综合迁移。</p>
         <p>结构与成键 · 从电子层出发，先看原子轨道，再看非金属族与碳硅磷。用轨道方向解释分子形状。</p>
         <p>周期与材料 · 先读元素周期表，再比较典型金属与稀有气体。注意区分原子半径、第一电离能与极化率。</p>
         <p>溶液与反应 · 复习物质的量与电荷守恒，再探索溶液酸碱、歧化与归中、铁与铜。</p>
@@ -71,13 +93,32 @@
         <a href="sources.html" target="_blank" rel="noopener">查阅数据口径与参考资料 ↗</a>
       </details>
     </aside>
-  </main>
+  <aside id="lectern" hidden aria-label="教师演示">
+  <div class="chalk-tools"><strong id="boardTopic"></strong><button id="boardControls" aria-expanded="false">模型参数</button><button id="boardFull">全屏</button><button id="boardExit">退出授课</button></div>
+  <div id="controlPane" hidden></div><select id="boardLesson" aria-label="切换本专题课程"></select>
+  <div class="board-steps" id="boardSteps" role="group" aria-label="演示步骤"></div>
+  <div id="boardBody" aria-live="polite">
+    <small id="boardLabel"></small><h2 id="boardPrompt"></h2><p id="boardAnswer" hidden></p>
+  </div>
+  <div class="chalk-tools"><button id="boardPrev">上一步</button><button id="boardReveal" class="ink">揭示要点</button><button id="boardNext">下一步</button></div>
+  <div class="chalk-tools"><button id="boardCase">跨专题投题</button><select id="timeChoice" aria-label="计时长度"><option value="30">30 秒</option><option value="60" selected>1 分钟</option><option value="180">3 分钟</option></select><button id="timeRun">计时</button><button id="timeReset">重置</button></div>
+  <output id="timeRead">01:00</output>
+  <p class="chalk-note">← → 切换步骤，空格揭示或收起。可直接拖动模型和调节底部控件。切课后自动收起答案并重置计时。</p>
+</aside>
+</main>
+  <dialog id="labBook" aria-labelledby="bookTitle">
+  <header class="book-head"><div><small id="bookMeta"></small><h2 id="bookTitle"></h2></div><button id="bookClose">返回</button></header>
+  <div id="bookBody"></div>
+</dialog>
+
 
   <!-- 共享 3D 核心与工具 -->
   <script src="vendor/three.min.js" defer></script>
   <script src="js/core/chartUtils.js" defer></script>
   <script src="js/core/orbitController.js" defer></script>
   <script src="js/core/renderCore.js" defer></script>
+  <script src="js/modules/studyData.js" defer></script>
+  <script src="js/core/training.js" defer></script>
   <script src="js/core/lessons.js" defer></script>
   <script src="js/core/platform.js" defer></script>
 
@@ -121,5 +162,17 @@
   <!-- 专题 9：肥料与化肥发展史（无机/有机/合成 NPK） -->
   <script src="js/modules/fertilizerData.js" defer></script>
   <script src="js/modules/fertilizerModule.js" defer></script>
+  <script src="js/modules/casework.js" defer></script>
+  <script src="js/modules/caseScenes.js" defer></script>
+  <script src="js/modules/advanced.js" defer></script>
+  <script src="js/modules/studyModels.js" defer></script>
+  <script src="js/modules/studyModule.js" defer></script>
+  <script src="js/core/fieldbook.js" defer></script>
+  <script src="js/core/rubrics.js" defer></script>
+  <script src="js/core/pathData.js" defer></script>
+  <script src="js/core/portfolio.js" defer></script>
+  <script src="js/core/learningMap.js" defer></script>
+  <script src="js/core/composer.js" defer></script>
+  <script src="js/core/classroom.js" defer></script>
 </body>
 </html>

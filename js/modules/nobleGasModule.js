@@ -493,7 +493,7 @@
         g.add(loneGroup);
       }
 
-      const tag = Core.createTextSprite('XeF₄ · 平面正方形 (sp³d²)', {
+      const tag = Core.createTextSprite('XeF₄ · 平面正方形 AX₄E₂', {
         fontSize: 26,
         color: '#bae6fd',
         bg: 'rgba(15,23,42,0.82)',
@@ -541,7 +541,7 @@
         g.add(loneGroup);
       }
 
-      const tag = Core.createTextSprite('XeF₂ · 直线型 (sp³d)', {
+      const tag = Core.createTextSprite('XeF₂ · 直线型 AX₂E₃', {
         fontSize: 26,
         color: '#bae6fd',
         bg: 'rgba(15,23,42,0.82)',
@@ -878,7 +878,7 @@
       ctx.fillText(info.symbol, cx, padT + ch + 7);
     });
 
-    // O₂ 第一电离能参考虚线 (1207 kJ/mol)
+    // O₂ 第一电离能参考虚线 (1165 kJ/mol)
     const o2Y = padT + ch - (Data.O2_IE1 / maxVal) * ch;
     ctx.save();
     ctx.strokeStyle = '#f59e0b';
@@ -1040,12 +1040,12 @@
         { k: '电子排布', v: info.config, tab: false },
         { k: '辉光颜色', v: info.glowLabel, tab: false },
         { k: '第一电离能', v: `${info.ie1} kJ/mol`, tab: true },
-        { k: '特征谱线数', v: `${info.emissionLines.length} 条可见主线`, tab: true },
+        { k: '示例谱线数', v: `${info.emissionLines.length} 条选线`, tab: true },
         { k: '典型用途', v: info.dischargeApp, tab: false }
       ]);
       $('ngEquation').textContent = info.dischargeEq;
       $('ngTeachMount').innerHTML = ui.renderTeachCard({
-        coreConclusion: info.glowDesc,
+        coreConclusion: info.glowDesc + ' 图示辉光随放电条件而变，不按线强定量合色。',
         microTheory: Data.TEACH_DISCHARGE.microTheory,
         examAndApp: Data.TEACH_DISCHARGE.examAndApp
       });
@@ -1065,7 +1065,7 @@
         { k: 'F–Xe–F 键角', v: flu.angle, tab: true },
         { k: 'Xe–F 键长', v: flu.bondLen, tab: true },
         { k: 'VSEPR 类型', v: flu.vsepr, tab: false },
-        { k: '杂化方式', v: flu.hybrid, tab: false }
+        { k: '孤对位置', v: flu.hybrid, tab: false }
       ]);
       $('ngEquation').textContent = flu.equation;
       $('ngTeachMount').innerHTML = ui.renderTeachCard(flu);

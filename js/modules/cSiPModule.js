@@ -791,7 +791,7 @@
     if (state.subMode === 'carbon') {
       drawCarbonChart(ctx, w, h);
     } else if (state.subMode === 'co2_sio2') {
-      drawBondEnergyChart(ctx, w, h);
+      drawConnectivityChart(ctx, w, h);
     } else {
       drawPhosphorusChart(ctx, w, h);
     }
@@ -820,54 +820,19 @@
     ctx.fillText('热行为受压强和环境影响。石墨沿层面易滑移。',w/2,h-8,w-12);
   }
 
-  function drawBondEnergyChart(ctx, w, h) {
-    const groups = Data.BOND_ENERGY_COMPARE;
-    const padL = 62, padR = 52, padT = 16, padB = 14;
-    const maxVal = 1000;
-    const barMaxW = w - padL - padR;
-
-    let y = padT;
-    groups.forEach((grp, gi) => {
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = '600 11px "Inter", "Microsoft YaHei UI", sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText(grp.group, 10, y + 8);
-
-      ctx.fillStyle = gi === 0 ? '#7dd3fc' : '#c7d2fe';
-      ctx.font = '600 10px "Inter", "Microsoft YaHei UI", sans-serif';
-      ctx.textAlign = 'right';
-      ctx.fillText(grp.conclusion, w - 10, y + 8);
-
-      y += 18;
-      grp.bars.forEach((bar) => {
-        ctx.fillStyle = '#cbd5e1';
-        ctx.font = '10.5px "Inter", "Microsoft YaHei UI", sans-serif';
-        ctx.textAlign = 'right';
-        ctx.fillText(bar.label, padL - 8, y + 14);
-
-        // 背景轨道
-        ctx.fillStyle = 'rgba(30, 41, 59, 0.72)';
-        Charts.drawRoundRect(ctx, padL, y + 2, barMaxW, 18, 4);
-        ctx.fill();
-
-        const bw = (bar.value / maxVal) * barMaxW;
-        ctx.fillStyle = bar.color;
-        Charts.drawRoundRect(ctx, padL, y + 2, bw, 18, 4);
-        ctx.fill();
-
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = '600 10.5px "Inter", "Microsoft YaHei UI", sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText(`${bar.value}`, padL + bw + 6, y + 15);
-        y += 26;
-      });
-      y += 14;
-    });
-
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '10px "Inter", "Microsoft YaHei UI", sans-serif';
+  function drawConnectivityChart(ctx, w, h) {
+    const rows = [['结构特征','干冰','石英'],['中心近邻数','2','4'],['氧的连接','端氧','桥氧'],['基本结构','独立分子','共价网络']];
+    ctx.save();
+    ctx.font = '13px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('单位: kJ/mol（Si=O 为 3p–2p 估测值 ~640）', w / 2, h - 6);
+    ctx.textBaseline = 'middle';
+    rows.forEach((row, i) => {
+      ctx.fillStyle = i % 2 ? '#132439' : '#0e1c30';
+      ctx.fillRect(0, i*h/4, w, h/4);
+      ctx.fillStyle = i ? '#e0ecf7' : '#70e8d3';
+      row.forEach((v,j) => ctx.fillText(v, w*(j+0.5)/3, h*(i+0.5)/4, w/3-5));
+    });
+    ctx.restore();
   }
 
   function drawPhosphorusChart(ctx, w, h) {
@@ -1074,7 +1039,7 @@
       const info = Data.CO2_SIO2_INFO;
       ui.setHeader(info.title, info.subtitle);
       ui.setLegend(info.legend);
-      $('csChartTitle').textContent = 'C=O / C–O 与 Si=O / Si–O 键能对比';
+      $('csChartTitle').textContent = '干冰和石英的局部连接';
       $('csInfoTitle').textContent = 'CO₂ vs SiO₂ 关键参数';
       renderKv(info.kv);
       $('csEquation').textContent = info.equation;

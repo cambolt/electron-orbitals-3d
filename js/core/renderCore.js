@@ -215,6 +215,7 @@
     const s = scale || 1.0;
     const g = new THREE.Group();
     const p = pos && pos.isVector3 ? pos : new THREE.Vector3(pos[0], pos[1], pos[2]);
+    g.userData.element = symbol;
     const sphere = createAtomSphere(new THREE.Vector3(0, 0, 0), spec.radius * s, spec.color, spec.emissive);
     g.add(sphere);
     if (labelText) {
@@ -779,6 +780,11 @@
     buildCloudPoints,
     createAtomSphere,
     createElementAtom,
+    // Three ligands at azimuth intervals of 120 degrees, with a shared bond angle.
+    pyramidDrop(radius, degrees = 107) {
+      const c = Math.cos(degrees * Math.PI / 180);
+      return radius * Math.sqrt((c + 0.5) / (1 - c));
+    },
     createBondCylinder,
     createLonePairLobe,
     createAngleArc,

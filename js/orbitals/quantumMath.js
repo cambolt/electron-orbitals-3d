@@ -335,9 +335,9 @@
     sp3d: {
       id: 'sp3d',
       label: 'sp³d',
-      title: 'sp³d 三角双锥杂化',
+      title: '三角双锥 · 传统 sp³d 示意',
       geometryName: '三角双锥',
-      angleLabel: '120° / 90°',
+      angleLabel: '120° / 90° / 180°',
       sPercent: '20%',
       pPercent: '60%',
       dPercent: '20%',
@@ -380,7 +380,7 @@
     sp3d2: {
       id: 'sp3d2',
       label: 'sp³d²',
-      title: 'sp³d² 正八面体杂化',
+      title: '正八面体 · 传统 sp³d² 示意',
       geometryName: '正八面体型',
       angleLabel: '90° / 180°',
       sPercent: '16.7%',

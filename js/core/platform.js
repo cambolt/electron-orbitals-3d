@@ -118,6 +118,64 @@
     }
   }
 
+  const nav=document.querySelector('.mode-tabs');
+  const existing=Object.fromEntries(Array.from(nav.children,b=>[b.dataset.topic,b.textContent]));
+  const extra=Object.keys(ChemLab.Courses.units);
+  const titles={...existing,...ChemLab.Courses.units};
+  const sets=[Object.keys(existing),extra.slice(0,6),extra.slice(6,12),extra.slice(12)];
+  function activateStrip(id){
+    if(nav.querySelector('[data-topic="'+id+'"]'))return;
+    nav.replaceChildren(...sets.find(group=>group.includes(id)).map(name=>{
+      const b=document.createElement('button');
+      b.type='button';b.className='topic-tab mode-tab';b.dataset.topic=name;
+      b.setAttribute('role','tab');b.textContent=titles[name];
+      b.onclick=()=>switchTopic(name);return b;
+    }));
+    nav.scrollLeft=0;
+  }
+  function catalog(){
+    const dialog=$('catalog'),search=$('catalogSearch'),list=$('catalogList');
+    const course=ChemLab.Lessons;
+    for(const n of [3,1,2,0]){
+      const group=document.createElement('section');
+      const h=document.createElement('h3');
+      h.textContent=['结构与元素专题','基础与反应原理','结构、有机与实践','综合训练 · 七类原创情境'][n];
+      if(n===3)group.dataset.practice='';
+      group.append(h);
+      sets[n].forEach(id=>{
+        const box=document.createElement('div'),heading=document.createElement('h4');
+        heading.textContent=titles[id];box.append(heading);
+        course.groups[id].forEach(key=>{
+          const button=document.createElement('button');
+          const label=ChemLab.Courses.records[key]?.title;
+          button.textContent=(label?label+' · ':'')+course.lessons[key][0];
+          button.dataset.course=key;
+          button.dataset.index=(titles[id]+button.textContent+course.lessons[key].join('')+(ChemLab.Courses.records[key]?.stages?.join('')||'')).toLowerCase();
+          button.onclick=()=>{
+            dialog.close();
+            switchTopic(id,course.route(id,key));
+            if(isMobileViewport()){panelOpen=false;syncPanelVisibility()}
+            nav.querySelector('.is-active').focus({preventScroll:true});
+          };
+          box.append(button);
+        });
+        group.append(box);
+      });
+      list.append(group);
+    }
+    search.oninput=()=>{
+      const term=search.value.trim().toLowerCase();
+      for(const b of list.querySelectorAll('button'))b.hidden=!b.dataset.index.includes(term);
+      for(const b of list.querySelectorAll('div,section'))b.hidden=!b.querySelector('button:not([hidden])');
+      $('catalogEmpty').hidden=!!list.querySelector('button:not([hidden])');
+    };
+    $('catalogClose').onclick=()=>dialog.close();
+    $('catalogOpen').onclick=()=>{
+      search.value='';search.oninput();
+      list.querySelectorAll('button').forEach(b=>b.classList.toggle('current',b.dataset.course===$('lesson').dataset.lesson));
+      dialog.showModal();dialog.scrollTop=0;
+    };
+  }
   function switchTopic(topicId, options, restoring = false) {
     const next = registry.get(topicId);
     if (!next) return;
@@ -131,6 +189,7 @@
     host.clearContent();
     host.setAxesVisible(false);
 
+    activateStrip(topicId);
     activeModule = next;
     lastLegend = '';
     $('sidePanel').scrollTop = 0;
@@ -235,6 +294,7 @@
     });
 
     window.addEventListener('keydown', (e) => {
+      if (document.querySelector('dialog[open]'))return;
       if (e.key === 'Escape' && panelOpen && isMobileViewport()) {
         panelOpen=false; syncPanelVisibility(); $('btnTogglePanel').focus();
       }
@@ -254,6 +314,7 @@
       const options=ChemLab.Lessons.route(id,key);
       switchTopic(id,history.state || options,restoring);
     }
+    catalog();
     openRoute(false);
     window.addEventListener('popstate', () => openRoute(true));
     const observer = new ResizeObserver(() => host.resize());
@@ -276,6 +337,7 @@
     registerModule,
     switchTopic,
     getHost: () => host,
+    topicSets: sets,
     ui: uiAPI
   };
 

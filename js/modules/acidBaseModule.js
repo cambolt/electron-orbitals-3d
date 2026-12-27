@@ -119,7 +119,7 @@
       const specs = [
         { y: 1.85, sym: 'F', name: 'HF (弱酸 · 565 kJ/mol)', bond: 1.15, pull: 0.15 * t, col: 0x86efac, brk: false },
         { y: 0.0, sym: 'Cl', name: 'HCl (强酸 · 431 kJ/mol)', bond: 1.55, pull: 1.15 * t, col: 0x22c55e, brk: t > 0.55 },
-        { y: -1.85, sym: 'Br', name: 'HBr (强酸 · 366 kJ/mol)', bond: 1.82, pull: 1.45 * t, col: 0xd97706, brk: t > 0.4 }
+        { y: -1.85, sym: 'Br', name: 'HBr (强酸 · 366 kJ/mol)', bond: 1.82, pull: 1.45 * t, col: 0xd97706, brk: t > 0.55 }
       ];
       specs.forEach((sp) => {
         const g = new THREE.Group();
@@ -127,8 +127,8 @@
         const xPos = V(-sp.bond * 0.5, 0, 0);
         const hPos = V(sp.bond * 0.5 + sp.pull, 0, 0);
         g.add(Core.createElementAtom(sp.sym, xPos, sp.sym === 'Br' ? 1.25 : (sp.sym === 'Cl' ? 1.08 : 0.88), sp.brk ? sp.sym + '⁻' : sp.sym + 'δ−'));
-        g.add(Core.createElementAtom('H', hPos, 0.9, sp.brk ? 'H₃O⁺' : 'Hδ+'));
-        g.add(Core.createBondCylinder(xPos, hPos, 0.065, sp.brk ? 0xf43f5e : sp.col, sp.brk ? 'dashed' : 1));
+        g.add(Core.createElementAtom(sp.brk ? 'O' : 'H', hPos, 0.9, sp.brk ? 'H₃O⁺' : 'Hδ+'));
+        if (!sp.brk) g.add(Core.createBondCylinder(xPos, hPos, 0.065, sp.col, 1));
         const tag = Core.createTextSprite(`${sp.name}${sp.brk ? ' · 电离示意' : ''}`, {
           fontSize: 26,
           color: sp.brk ? '#7dd3fc' : '#fef08a',
@@ -144,8 +144,8 @@
       // HClO (n=0) vs HClO4 (n=3) 并排对比吸电子诱导效应
       const left = new THREE.Group();
       left.position.set(-2.65, 0, 0);
-      const clL = V(-0.6, 0.1, 0), oL = V(0.75, 0.1, 0), hL = V(1.65 + 0.12 * t, -0.55, 0);
-      left.add(Core.createElementAtom('Cl', clL, 1.15, 'Cl+1'));
+      const clL = V(-0.6, 0.1, 0), oL = V(0.75, 0.1, 0), hL = V(0.75 + 1.1 * Math.sin(13 * Math.PI / 180), 0.1 - 1.1 * Math.cos(13 * Math.PI / 180), 0);
+      left.add(Core.createElementAtom('Cl', clL, 1.15, 'Cl(+Ⅰ)'));
       left.add(Core.createElementAtom('O', oL, 1.05, 'O'));
       left.add(Core.createElementAtom('H', hL, 0.85, 'H'));
       left.add(Core.createBondCylinder(clL, oL, 0.08, 0x94a3b8, 1));
@@ -160,21 +160,21 @@
       const right = new THREE.Group();
       right.position.set(2.05, 0, 0);
       const clR = V(0, 0.1, 0);
-      right.add(Core.createElementAtom('Cl', clR, 1.18, 'Cl+7'));
-      const dirs = [V(-1.3, 0.95, 0.4), V(-1.2, -0.95, -0.5), V(0.25, 0.9, -1.15)];
+      right.add(Core.createElementAtom('Cl', clR, 1.18, 'Cl(+Ⅶ)'));
+      const dirs = [0, 2, 4].map(i => V(-0.5, 0.1 + Math.SQRT2 * Math.cos(i * Math.PI / 3), Math.SQRT2 * Math.sin(i * Math.PI / 3)));
       dirs.forEach((p) => {
         right.add(Core.createElementAtom('O', p, 0.98, 'O'));
-        right.add(Core.createBondCylinder(clR, p, 0.06, 0x38bdf8, 2));
+        right.add(Core.createBondCylinder(clR, p, t > 0.35 ? 0.07 : 0.06, t > 0.35 ? 0x94a3b8 : 0x38bdf8, t > 0.35 ? 1 : 2));
       });
-      const oH = V(1.38, -0.35, 0.35);
-      const hR = V(2.15 + 1.05 * t, -0.78 - 0.3 * t, 0.55);
+      const oH = V(1.5, 0.1, 0);
+      const hR = V(1.9 + t, -0.8, 0.38);
       right.add(Core.createElementAtom('O', oH, 1.0, 'O'));
       right.add(Core.createBondCylinder(clR, oH, 0.07, 0x94a3b8, 1));
-      right.add(Core.createElementAtom('H', hR, 0.85, 'H⁺'));
-      right.add(Core.createBondCylinder(oH, hR, 0.06, 0xf43f5e, t > 0.35 ? 'dashed' : 1));
+      right.add(Core.createElementAtom(t > 0.35 ? 'O' : 'H', hR, 0.85, t > 0.35 ? 'H₃O⁺' : 'Hδ⁺'));
+      if (t <= 0.35) right.add(Core.createBondCylinder(oH, hR, 0.06, 0xf43f5e, 1));
       const halo = new THREE.Mesh(new THREE.SphereGeometry(2.05, 28, 22), Core.createIsoMaterial(0x2dd4bf, 0.14 + 0.12 * t));
       right.add(halo);
-      const rTag = Core.createTextSprite('HClO₄ (n=3 · 吸电子极强·超强酸)', {
+      const rTag = Core.createTextSprite(t > 0.35 ? 'ClO₄⁻ + H₃O⁺ · 水接受质子' : 'HClO₄ · 非羟基氧 3 个', {
         fontSize: 26, color: '#99f6e4', bg: 'rgba(15,23,42,0.82)', border: 'rgba(45,212,191,0.45)', scale: 0.30
       });
       rTag.position.set(0.35, -1.75, 0);
@@ -188,7 +188,7 @@
       const ohP = V(0.55 + 0.55 * t, -0.25, 0);
       g1.add(Core.createElementAtom('Na', naP, 1.12, 'Na⁺'));
       g1.add(Core.createElementAtom('O', ohP, 1.02, 'OH⁻'));
-      g1.add(Core.createBondCylinder(naP, ohP, 0.06, 0x38bdf8, t > 0.25 ? 'dashed' : 1));
+      // Dissolved ions have no fixed Na–O bond.
       const t1 = Core.createTextSprite('NaOH · 稀溶液近似完全解离', { fontSize: 25, color: '#7dd3fc', bg: 'rgba(15,23,42,0.82)', scale: 0.28 });
       t1.position.set(0, -1.65, 0);
       g1.add(t1);
@@ -202,7 +202,7 @@
       const h2o = V(0, -0.95 + 0.2 * t, 0);
       g2.add(Core.createElementAtom('O', h2o, 0.96, 'H₂O'));
       g2.add(Core.createBondCylinder(nP, h2o, 0.055, 0xfbbf24, 'dashed'));
-      const t2 = Core.createTextSprite('NH₃·H₂O · 弱碱平衡', { fontSize: 25, color: '#fef08a', bg: 'rgba(15,23,42,0.82)', scale: 0.28 });
+      const t2 = Core.createTextSprite('氨水 · 质子转移平衡', { fontSize: 25, color: '#fef08a', bg: 'rgba(15,23,42,0.82)', scale: 0.28 });
       t2.position.set(0, -1.65, 0);
       g2.add(t2);
       root.add(g2);
@@ -210,14 +210,14 @@
       const g3 = new THREE.Group();
       g3.position.set(3.15, 0, 0);
       const alP = V(0, 0.1, 0);
-      g3.add(Core.createElementAtom('Al', alP, 1.08, 'Al³⁺'));
+      g3.add(Core.createElementAtom('Al', alP, 1.08, 'Al'));
       [0, 1, 2].forEach((i) => {
         const a = (i * 2 * Math.PI) / 3 + 0.3;
         const op = V(Math.cos(a) * 1.15, Math.sin(a) * 1.05, 0);
         g3.add(Core.createElementAtom('O', op, 0.85, 'OH'));
-        g3.add(Core.createBondCylinder(alP, op, 0.075, 0x94a3b8, 1));
+        // Formula ratio only. No discrete Al(OH)3 molecule.
       });
-      const t3 = Core.createTextSprite('Al(OH)₃ · 强极化两性', { fontSize: 25, color: '#cbd5e1', bg: 'rgba(15,23,42,0.82)', scale: 0.28 });
+      const t3 = Core.createTextSprite('两性沉淀 · 仅示组成比', { fontSize: 25, color: '#cbd5e1', bg: 'rgba(15,23,42,0.82)', scale: 0.28 });
       t3.position.set(0, -1.65, 0);
       g3.add(t3);
       root.add(g3);
@@ -258,7 +258,10 @@
     const g = new THREE.Group();
     if (kind === 'H') {
       g.add(Core.createAtomSphere(new THREE.Vector3(), 0.19, 0xf43f5e, 0x9f1239));
-      g.add(Core.createAtomSphere(new THREE.Vector3(0.18, 0.1, 0), 0.09, 0xf8fafc, 0x94a3b8));
+      for (let i=0; i<3; i++) {
+        const a = 2*Math.PI*i/3;
+        g.add(Core.createAtomSphere(new THREE.Vector3(.2*Math.cos(a),-.08,.2*Math.sin(a)), .085,0xf8fafc,0x94a3b8));
+      }
     } else if (kind === 'OH') {
       g.add(Core.createAtomSphere(new THREE.Vector3(), 0.20, 0x38bdf8, 0x0369a1));
       g.add(Core.createAtomSphere(new THREE.Vector3(-0.18, 0.08, 0), 0.09, 0xf8fafc, 0x94a3b8));

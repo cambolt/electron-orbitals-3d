@@ -135,7 +135,7 @@
           </div>
         </div>
         <div class="panel-section">
-          <h2>能级演化示意图</h2>
+          <h2 id="orbDiagramTitle">能级示意图</h2>
           <canvas class="chart-canvas" id="orbChartHybrid" height="184"></canvas>
           <p class="body-copy" id="orbHybSum"></p>
           <p class="body-copy" id="orbHybHi"></p>
@@ -426,7 +426,9 @@
       ui.setHeader(def.title, `空间构型: ${def.geometryName} · 键角 ${def.angleLabel}`);
       $('orbHybGeo').textContent = def.geometryName;
       $('orbHybAngle').textContent = def.angleLabel;
-      $('orbHybComp').textContent = def.dPercent === '0%' ? `${def.sPercent} s · ${def.pPercent} p` : `${def.sPercent} s · ${def.pPercent} p · ${def.dPercent} d`;
+      const extended = def.dPercent !== '0%';
+      $('orbDiagramTitle').textContent = extended ? '电子域方向夹角 · 理想模型' : '能级示意 · 非实测能量与时间顺序';
+      $('orbHybComp').textContent = !extended ? `${def.sPercent} s · ${def.pPercent} p` : '方向示意，不推算成分';
       $('orbHybEx').textContent = def.examples;
       $('orbHybSum').textContent = exp.summary;
       $('orbHybHi').textContent = exp.highlight;

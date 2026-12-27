@@ -22,14 +22,14 @@
       hardness: '莫氏 10 (极硬)',
       conductivity: '绝缘体 (无自由电子)',
       thermal: '受压强影响，可先石墨化',
-      equation: 'C(sp³) → 4 个等长 σ 键 (键能 347 kJ/mol) → 无限三维空间网状',
+      equation: '每个碳与四个最近邻以 σ 键相连，形成三维共价网络。',
       legend: [
         { color: '#64748b', label: 'C 原子 (sp³ 杂化)' },
         { color: '#94a3b8', label: 'C–C 共价 σ 键 (154 pm)' },
         { color: '#fde047', label: '正四面体键角 109.5°' }
       ],
       coreConclusion: '每个碳原子通过 sp³ 杂化与相邻 4 个碳原子形成等长共价单键，构成无限延伸的三维正四面体网状结构，是典型的共价晶体。',
-      microTheory: '四个价电子全部定域在强极性低、键能高达 347 kJ/mol 的 C–C σ 键中，既无自由移动电子也无易滑移层面，因此金刚石硬度极高、纯净时通常不导电。',
+      microTheory: '金刚石中的碳原子与四个近邻形成较强的定域共价键。晶体中缺少易滑移的层，纯净时自由载流子很少。',
       examAndApp: '易错点: 1 mol 金刚石含 C–C 键 2 mol（每个键被 2 个碳共用，4×1/2=2），最小碳环为 6 元椅式环而非平面环。应用: 地质钻头、精密切割刀具、散热基片。'
     },
     graphite: {
@@ -111,55 +111,35 @@
 
   const CO2_SIO2_INFO = {
     title: 'CO₂ vs SiO₂ · 同主族成键与晶体类型分异',
-    subtitle: '分子晶体 (−78.5°C 升华) vs 共价晶体 (1723°C 熔化)',
+    subtitle: '分子晶体 (−78.5°C 升华) vs 共价晶体 (约 1710 °C 熔化)',
     kv: [
       { label: 'CO₂ 晶体 / 杂化', val: '分子晶体 · sp 直线形' },
       { label: 'CO₂ 升华温度', val: '−78.5°C (弱色散力)' },
       { label: 'SiO₂ 晶体 / 杂化', val: '共价晶体 · sp³ 四面体网' },
-      { label: 'SiO₂ 熔化温度', val: '1723°C (Si–O 强共价键)' }
+      { label: 'SiO₂ 熔化温度', val: '约 1710 °C (Si–O 强共价键)' }
     ],
-    equation: '2×C–O (716) < C=O (799 kJ/mol)  |  2×Si–O (904) > Si=O (~640 kJ/mol)',
+    equation: 'CO₂ 中一个碳连接两个端氧。石英中一个硅连接四个桥氧，每个氧由两个硅共享，4 × ½ = 2。',
     legend: [
       { color: '#ef4444', label: 'O 原子' },
       { color: '#64748b', label: 'C 原子 (O=C=O 双键)' },
       { color: '#818cf8', label: 'Si 原子 (SiO₄ 共顶点网)' },
       { color: '#fde047', label: '分子间弱色散力' }
     ],
-    coreConclusion: 'CO₂ 与 SiO₂ 虽化学式相似，但前者是由独立 O=C=O 小分子构成的分子晶体（−78.5°C 升华），后者是 SiO₄ 正四面体共顶点连接的三维共价晶体（1723°C 熔化）。',
-    microTheory: '与 O₂ vs S₈ 完全同理: C 的 2p 轨道紧凑，能与 O 的 2p 轨道有效肩并肩形成强 π 键，C=O (799 kJ/mol) 胜过 2×C–O (716 kJ/mol)；而 Si 的原子半径大、3p 轨道弥散，3p–2p π 重叠极差，2×Si–O (904 kJ/mol) 远胜 Si=O (~640 kJ/mol)，因此 Si 倾向通过 4 条单键桥连 O 形成三维网状。',
+    coreConclusion: 'CO₂ 与 SiO₂ 虽化学式相似，但前者是由独立 O=C=O 小分子构成的分子晶体（−78.5°C 升华），后者是 SiO₄ 正四面体共顶点连接的三维共价晶体（约 1710 °C 熔化）。',
+    microTheory: '碳的 2p 轨道与氧的 2p 轨道可有效侧向重叠，形成 π 键。硅的 3p 轨道与氧的 2p 轨道匹配较差，常压晶态 SiO₂ 以桥氧连接四面体。气相平均键能无法直接给出晶体的稳定性。',
     examAndApp: '易错点: 干冰升华不破坏 C=O 共价键；SiO₂ 晶体中不存在“SiO₂ 分子”，1 mol SiO₂ 含 4 mol Si–O 键（每个 Si 连 4 个 O，每个 O 被 2 个 Si 共用）。应用: 干冰制冷/人工降雨；石英玻璃、光导纤维、半导体氧化层。'
   };
 
-  // 键能对比数据 (kJ/mol)
-  const BOND_ENERGY_COMPARE = [
-    {
-      group: 'C–O 体系 → 倾向双键',
-      conclusion: 'C=O 胜出 +83',
-      bars: [
-        { label: '2×C–O', value: 716, color: '#64748b' },
-        { label: '1×C=O', value: 799, color: '#38bdf8' }
-      ]
-    },
-    {
-      group: 'Si–O 体系 → 倾向单键成网',
-      conclusion: '2×Si–O 胜出 +264',
-      bars: [
-        { label: '2×Si–O', value: 904, color: '#818cf8' },
-        { label: '1×Si=O', value: 640, color: '#475569' }
-      ]
-    }
-  ];
-
   const PHOSPHORUS_INFO = {
     title: '白磷 P₄ vs 红磷 · 角张力与稳定性对比',
-    subtitle: '正四面体 60° 极度张力 vs 开环聚合 ~100° 张力释放',
+    subtitle: 'P₄ 顶点角 60° 与红磷局部角示意',
     kv: [
       { label: '键角对比', val: '60° (白磷) vs ~100° (红磷)' },
       { label: '着火点', val: '40°C (易自燃) vs 240°C (稳定)' },
       { label: '溶解性 (CS₂)', val: '易溶 (白磷) vs 不溶 (红磷)' },
       { label: '毒性与保存', val: '白磷有剧毒，红磷仍易燃' }
     ],
-    equation: '白磷 P₄ (正四面体, 60°)  ⇄(隔绝空气加热 260°C)  红磷 (P₄)ₙ (链状聚合, ~100°)',
+    equation: '白磷由 P₄ 分子组成，红磷可有多种聚合结构，两者互为同素异形体。',
     legend: [
       { color: '#fde68a', label: '白磷 P₄ (正四面体)' },
       { color: '#f97316', label: '60° 极度角张力区' },
@@ -167,7 +147,7 @@
       { color: '#38bdf8', label: '~100° 释放后键角' }
     ],
     coreConclusion: '白磷由 P₄ 分子构成，P–P–P 键角为 60°，角张力大。红磷有多种聚合结构，这里用约 100° 的局部链段对比。白磷易自燃且剧毒，红磷也有燃烧危险。',
-    microTheory: '磷原子通常倾向采用接近 90°–107° 的 3p/sp³ 成键角度。白磷将 4 个 P 强行锁在正四面体顶点上，导致电子云重排偏离核间连线形成“弯曲键”，内能高、键易断裂；受热开环聚合为长链后，电子云恢复正碰重叠，能量显著降低。',
+    microTheory: '白磷的四面体中心没有原子。沿三条相连的 P 原子量角，顶点夹角只有 60°。红磷的局部连接可缓解角张力，链段只用于比较几何。',
     examAndApp: '白磷与红磷互为同素异形体，二者的转化是化学变化。图中为结构示意，切勿自行操作。'
   };
 
@@ -182,7 +162,6 @@
     CARBON_ALLOTROPES,
     CARBON_CHART_METRICS,
     CO2_SIO2_INFO,
-    BOND_ENERGY_COMPARE,
     PHOSPHORUS_INFO,
     PHOSPHORUS_METRICS
   };

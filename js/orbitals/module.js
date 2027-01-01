@@ -5,7 +5,7 @@
   const Core = ChemLab.RenderCore;
 
   const state = {
-    subMode: 'atomic', // 'atomic' | 'hybrid' | 'molecule'
+    subMode: 'atomic', // 'atomic' | 'bonding' | 'hybrid' | 'molecule'
     n: 3,
     l: 2,
     orbitalKey: 'dz2',
@@ -46,11 +46,13 @@
       <div class="panel-section">
         <div class="segmented" id="orbSubTabs" role="tablist" aria-label="原子轨道子模块">
           <button type="button" data-sub="atomic" class="is-active">s/p/d/f 轨道</button>
+          <button type="button" data-sub="bonding">成键与电离</button>
           <button type="button" data-sub="hybrid">杂化理论</button>
           <button type="button" data-sub="molecule">苯环与分子</button>
         </div>
       </div>
 
+      <div id="orbViewBonding" hidden></div>
       <div id="orbViewAtomic">
         <div class="panel-section">
           <h2>量子数参数</h2>
@@ -282,15 +284,17 @@
     });
   }
 
-  function syncDock() {
+  function syncDock(demo) {
     if (state.subMode === 'atomic') {
       ui.setDock(`
         <div class="dock-row">
           <label class="switch-inline"><input type="checkbox" id="orbChkClip" ${state.clipEnabled ? 'checked' : ''}><span>剖面切片</span></label>
           <input type="range" id="orbRngClip" min="-4.2" max="4.2" step="0.05" value="${state.clipOffset}" aria-label="剖面切片位置" ${state.clipEnabled ? '' : 'disabled'}>
           <span class="dock-val tabular" id="orbValClip">${state.clipEnabled ? state.clipOffset.toFixed(1) : '关闭'}</span>
+          <button type="button" class="dock-step-btn is-primary" id="orbBondOpen">▷ 成键与电离</button>
         </div>
       `);
+      $('orbBondOpen').onclick = () => switchView('bonding');
       $('orbChkClip').addEventListener('change', (e) => {
         state.clipEnabled = e.target.checked;
         $('orbRngClip').disabled = !state.clipEnabled;
@@ -302,6 +306,8 @@
         $('orbValClip').textContent = state.clipOffset.toFixed(1);
         host.setClip(state.clipEnabled, state.clipOffset);
       });
+    } else if (state.subMode === 'bonding') {
+      global.OrbitalLab.Bonding.mount(host, ui, () => switchView('atomic'), demo);
     } else if (state.subMode === 'hybrid') {
       ui.setDock(`
         <div class="dock-row">
@@ -330,17 +336,22 @@
       $('orbTourPrev').addEventListener('click', () => applyBenzeneStep((state.bzTourStep + 3) % 4));
       $('orbTourNext').addEventListener('click', () => applyBenzeneStep((state.bzTourStep + 1) % 4));
     } else {
-      ui.setDock('');
+      const example = global.OrbitalLab.BondExamples[state.molecule];
+      ui.setDock('<div class="dock-row"><button id="orbShowExample" class="dock-step-btn is-primary">▷ '+example.title+'</button></div>');
+      $('orbShowExample').onclick = () => switchView('bonding',example.key);
     }
   }
 
   function syncLegend() {
-    if (state.subMode === 'molecule' && state.molecule === 'benzene' && state.bzPiMode === 'total') {
-      ui.setLegend([
-        { color: '#38bdf8', label: 'σ 键 / 正相位' },
-        { color: '#f59e0b', label: '2pz 负相位' },
-        { color: '#2dd4bf', label: '离域 π 密度' }
-      ]);
+    if (state.subMode === 'molecule') {
+      const benzene = state.molecule === 'benzene', legend = [];
+      if (!benzene || state.bzShowSigma) legend.push({color:'#78b5fc',label:'σ 键瓣'});
+      if (state.molecule === 'acetylene') legend.push({color:'#2dd4bf',label:'两组 π 总密度'});
+      if (benzene && state.bzShowPi && state.bzPiMode === 'total') legend.push({color:'#2dd4bf',label:'离域 π 密度'});
+      if (state.molecule === 'ethylene' || (benzene && (state.bzShowPz || (state.bzShowPi && state.bzPiMode !== 'total')))) {
+        legend.push({color:'#38bdf8',label:'正相位'},{color:'#f59e0b',label:'负相位'});
+      }
+      ui.setLegend(legend.length ? legend : [{color:'#94a3b8',label:'分子骨架'}]);
     } else if (state.subMode === 'hybrid' && !state.singleLobe) {
       ui.setLegend([
         { color: '#38bdf8', label: '杂化轨道瓣 A' },
@@ -354,14 +365,15 @@
     }
   }
 
-  function syncSubUI() {
+  function syncSubUI(demo) {
     document.querySelectorAll('#orbSubTabs button').forEach((b) => b.classList.toggle('is-active', b.dataset.sub === state.subMode));
     $('orbViewAtomic').hidden = state.subMode !== 'atomic';
+    $('orbViewBonding').hidden = state.subMode !== 'bonding';
     $('orbViewHybrid').hidden = state.subMode !== 'hybrid';
     $('orbViewMolecule').hidden = state.subMode !== 'molecule';
     if ($('orbBzControls')) $('orbBzControls').hidden = state.molecule !== 'benzene';
     syncLegend();
-    syncDock();
+    syncDock(demo);
   }
 
   function toggleHybridPlay() {
@@ -393,6 +405,7 @@
   }
 
   function updateScene(resetCamera) {
+    if (state.subMode === 'bonding') return;
     const MathLib = global.OrbitalLab.Math;
     const Curr = global.OrbitalLab.Curriculum;
     const Charts = global.OrbitalLab.Charts;
@@ -448,6 +461,7 @@
       $('orbMolDesc').textContent = mInfo.summary;
 
       if (state.molecule === 'benzene') {
+        syncLegend();
         MolBuilder.buildBenzeneScene(host, {
           showSigma: state.bzShowSigma,
           showPz: state.bzShowPz,
@@ -456,7 +470,13 @@
           showAnnotations: true,
           showCloud: state.bzShowCloud
         });
-        if (state.bzPiMode === 'total') {
+        if (!state.bzShowPi) {
+          const title=state.bzShowPz ? (state.bzShowSigma ? 'σ 骨架与垂直 2p 轨道' : '垂直 2p 轨道') :
+            state.bzShowSigma ? 'sp² 平面六元 σ 骨架' : '分子骨架';
+          const description=state.bzShowPz ? '沿环面观察未杂化 p 轨道的侧向重叠条件。' : '六条 C–C 与六条 C–H 构成环平面内的 σ 骨架。';
+          ui.setHeader('苯环 C₆H₆ · '+title,description);
+          $('orbHuckelDesc').textContent=description;
+        } else if (state.bzPiMode === 'total') {
           ui.setHeader('苯环 C₆H₆ · 离域大 π 键 Π₆⁶', '6 个 sp² 碳共面成环 · 上下两圈连续离域 π 电子云');
           $('orbHuckelDesc').textContent = '基态时 6 个 π 电子成对填入 ψ₁、ψ₂、ψ₃ 三条成键轨道，总概率密度 ρ_π 在环平面上下呈完美六重对称双环。';
         } else {
@@ -482,21 +502,27 @@
   }
 
   function redrawCharts() {
+    if (state.subMode === 'bonding') return global.OrbitalLab.Bonding.resize();
     if (!ui || !ui.isPanelOpen()) return;
     const Charts = global.OrbitalLab.Charts;
     if (state.subMode === 'atomic') Charts.drawRadialChart($('orbChartRadial'), state.n, state.l);
     else if (state.subMode === 'hybrid') Charts.drawHybridEnergyChart($('orbChartHybrid'), state.hybridType, state.morphT);
-    else if (state.molecule === 'benzene') huckelHitRegions = Charts.drawBenzeneHuckelChart($('orbChartHuckel'), state.bzPiMode === 'total' ? 'psi1' : state.bzPiMode);
+    else if (state.subMode === 'molecule' && state.molecule === 'benzene') huckelHitRegions = Charts.drawBenzeneHuckelChart($('orbChartHuckel'), state.bzPiMode === 'total' ? 'psi1' : state.bzPiMode);
+  }
+
+  function switchView(mode,demo) {
+    clearTimeout(rebuildTimer);
+    global.OrbitalLab.Bonding.dispose();
+    state.subMode = mode;
+    state.hybridPlaying = false;
+    syncSubUI(demo);
+    updateScene(true);
+    if (mode === 'bonding' && innerWidth <= 820 && ui.isPanelOpen()) $('btnTogglePanel').click();
   }
 
   function bindEvents() {
     document.querySelectorAll('#orbSubTabs button').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.subMode = btn.dataset.sub;
-        state.hybridPlaying = false;
-        syncSubUI();
-        updateScene(true);
-      });
+      btn.addEventListener('click', () => switchView(btn.dataset.sub));
     });
 
     document.querySelectorAll('#orbSegN button').forEach((btn) => {
@@ -584,7 +610,7 @@
   ChemLab.Platform.registerModule({
     id: 'orbitals',
     mount(sceneHost, uiAPI, options) {
-      if (options && ['atomic','hybrid','molecule'].includes(options.subMode)) state.subMode=options.subMode;
+      if (options && ['atomic','bonding','hybrid','molecule'].includes(options.subMode)) state.subMode=options.subMode;
       if (options && options.subMode === 'atomic' && options.orbitalKey === 'dz2') {
         Object.assign(state, {subMode:'atomic',n:3,l:2,orbitalKey:'dz2',clipEnabled:false,showCloud:true,showIso:true});
       }
@@ -605,10 +631,15 @@
       for (const [key, value] of Object.entries({mol:state.molecule, hybrid:state.hybridType})) {
         document.querySelectorAll('#panelMount [data-'+key+']').forEach(b=>b.classList.toggle('is-active',b.dataset[key]===value));
       }
-      syncSubUI();
+      if (options?.subMode === 'molecule') {
+        state.molecule='benzene';
+        document.querySelectorAll('#orbSegMol button').forEach(b=>b.classList.toggle('is-active',b.dataset.mol==='benzene'));
+      }
+      syncSubUI(options?.demo);
       updateScene(true);
     },
     update(dt) {
+      if (state.subMode === 'bonding') global.OrbitalLab.Bonding.update(dt);
       if (state.subMode === 'hybrid' && state.hybridPlaying) {
         state.morphT += state.hybridPlayDir * dt * 0.42;
         if (state.morphT >= 1) {
@@ -633,9 +664,12 @@
     },
     resize: redrawCharts,
     onSpace() {
+      if (state.subMode === 'bonding') global.OrbitalLab.Bonding.toggle();
       if (state.subMode === 'hybrid') toggleHybridPlay();
     },
     unmount() {
+      global.OrbitalLab.Bonding.dispose();
+      if (state.subMode === 'bonding') state.subMode = 'atomic';
       state.hybridPlaying = false;
       clearTimeout(rebuildTimer);
     }

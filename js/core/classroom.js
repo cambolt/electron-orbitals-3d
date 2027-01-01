@@ -11,7 +11,8 @@
  const link=(txt,url)=>{const n=make('a',txt);n.href=url;n.target='_blank';n.rel='noopener';return n};
  const short=n=>Number(n.toPrecision(9)).toString();
  const labels=['A','B','C'];
- const lesson=()=>lab.Lessons.lessons[key];
+ let supplement;
+ const lesson=()=>supplement?.row || lab.Lessons.lessons[key];
  function controls(on){
    const pane=$('controlPane');
    if(on)pane.append($('panelMount'));
@@ -23,7 +24,8 @@
    window.dispatchEvent(new Event('resize'));
  }
  $('boardControls').onclick=()=>controls($('controlPane').hidden);
- function mount(id,k){
+ function mount(id,k,extra){
+   supplement=extra;
    if(screen&&!$('controlPane').hidden)controls(false);
    topic=id;key=k;
    $('classHint').hidden=true;
@@ -32,6 +34,12 @@
      const o=make('option','第 '+(i+1)+' 课　'+(lab.Courses.records[v]?.title||lab.Lessons.lessons[v][0]));o.value=v;return o;
    }));
    $('boardLesson').value=k;
+   if(extra){
+     const option=make('option','演示 · '+extra.title);
+     option.value='bonding';
+     $('boardLesson').append(option);
+     $('boardLesson').value='bonding';
+   }
    step=0;unmasked=false;resetTime();if(screen)renderSlide();refreshCount();
  }
  function renderSlide(){
@@ -39,9 +47,9 @@
    const pairs=[
      [row[1],row[2]],
      [row[2],row[3]],
-     [lab.Lessons.evidenceQuestions[key],row[3]],
+     [supplement?.evidence || lab.Lessons.evidenceQuestions[key],row[3]],
      ['如何解释观察到的结果？\n'+row[0],row[4]],
-     ['请判断并纠正这一说法。\n“'+bank[0]+'”',bank[1]+'\n本课提醒 · '+row[5]],
+     supplement ? ['结合动画辨析。\n'+row[0],row[5]] : ['请判断并纠正这一说法。\n“'+bank[0]+'”',bank[1]+'\n本课提醒 · '+row[5]],
      [row[6]+'\n\nA　'+row[stepChoice()]+'\nB　'+row[15-stepChoice()],(stepChoice()===7?'A':'B')+'　'+row[7]+'。'+row[9]]
    ];
    function stepChoice(){return key.charCodeAt(0)%2?7:8}

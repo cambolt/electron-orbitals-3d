@@ -79,6 +79,7 @@
     (groups[a.topic] ||= []).push(key);
   }
   function route(id,key){
+    if(id==='orbitals' && key==='bonding')return {subMode:key,demo:location.hash.split('/')[2]};
     if (!Object.hasOwn(groups,id) || !groups[id].includes(key)) return null;
     if (id==='elements'){
       const species={OS:'O2_S8',N:'NH3',NO2:'NO2',history:'N_energy_history',ClBr:'Cl2_Br2'};
@@ -91,11 +92,11 @@
   const names = ['提问','观察','证据','解释','辨析','自测'];
   const labels = ['提出问题','交互观察','提取证据','微观解释','易错辨析','迁移自测'];
   const byId = id => document.getElementById(id);
-  let current, answer, topic;
+  let current, answer, topic, supplement;
   function show(i) {
-    lab.Portfolio.mark(topic,current,i);
+    if(!supplement)lab.Portfolio.mark(topic,current,i);
     const root = byId('lesson');
-    const row = lessons[current];
+    const row = supplement?.row || lessons[current];
     root.querySelectorAll('[data-step]').forEach((b,j) => b.setAttribute('aria-pressed',String(i===j)));
     const body = byId('lessonText');
     body.textContent = row[i+1];
@@ -111,7 +112,7 @@
     };
     byId('feedback').textContent='';
     if(i===2){
-      body.textContent=evidenceQuestions[current];
+      body.textContent=supplement?.evidence || evidenceQuestions[current];
       const reveal=button('核对证据',()=>{
         byId('feedback').textContent=row[3];
         reveal.disabled=true;
@@ -122,7 +123,7 @@
       const choices = current.charCodeAt(current.length-1)%2 ? [8,7] : [7,8];
       choices.forEach(k=>{
         const b=button(row[k],()=>{
-          lab.Classroom.diagnoseLesson(k===7);
+          if(!supplement)lab.Classroom.diagnoseLesson(k===7);
           answer=k;
           controls.querySelectorAll('.choice').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
           byId('feedback').textContent=k===7?'答对了。'+row[9]:'再想一想。'+row[9];
@@ -146,9 +147,17 @@
     }
     if(id==='redox')key=on('kind');
     if(key==='strength')key=byId('abSelCase').value;
+    const animation=id==='orbitals' && key==='bonding';
+    const examples=window.OrbitalLab.BondExamples;
+    const example=id==='elements' ? byId('elSelFeatured').value : id==='orbitals' && key==='molecule' ? on('mol') : '';
+    const extra=animation ? window.OrbitalLab.Bonding.active : examples[example] || null;
+    if(animation)key='atomic';
     if(!lessons[key]||!groups[id]?.includes(key))return;
-    const hash='#'+id+(groups[id][0]===key?'':'/'+key);
-    if(location.hash!==hash)history.replaceState(topic!==id && history.state ? history.state : route(id,key),'',hash);
+    const demo=animation && window.OrbitalLab.Bonding.key;
+    const suffix=animation ? '/bonding'+(demo==='h2'?'':'/'+demo) : groups[id][0]===key?'':'/'+key;
+    const hash='#'+id+suffix;
+    if(location.hash!==hash)history.replaceState(animation ? {subMode:'bonding',demo} :
+      topic!==id && history.state ? history.state : route(id,key),'',hash);
     if(!byId('steps').children.length){
       names.forEach((title,j)=>{
         const btn=document.createElement('button');
@@ -158,14 +167,17 @@
         byId('steps').append(btn);
       });
     }
-    if(key!==current||topic!==id){
+    if(key!==current||topic!==id||supplement!==extra){
+      supplement=extra;
+      const row=extra?.row || lessons[key];
       current=key;topic=id;answer=null;
-      lab.Training.mount(id,key,lessons[key]);
-      lab.Classroom.mount(id,key);
+      byId('training').hidden=!!extra;
+      if(!extra)lab.Training.mount(id,key,row);
+      lab.Classroom.mount(id,key,extra);
       byId('lesson').dataset.lesson=key;
-      byId('inquiry').textContent=lessons[key][0];
+      byId('inquiry').textContent=row[0];
       byId('quickRead').open=false;
-      byId('stageEvidence').textContent=lessons[key][3];
+      byId('stageEvidence').textContent=row[3];
       show(0);
     }
   }

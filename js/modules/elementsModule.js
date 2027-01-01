@@ -856,17 +856,20 @@
 
     const fam = Data.ELEMENT_FAMILIES[state.family];
     const tour = fam.tour;
-    const idx = Math.max(0, tour.indexOf(state.speciesId));
+    const example = global.OrbitalLab.BondExamples[state.speciesId];
+    const idx = tour.indexOf(state.speciesId);
     state.tourIndex = idx;
     ui.setDock(`
       <div class="dock-row">
         <button type="button" class="dock-step-btn" id="elTourPrev">上一步</button>
-        <span class="dock-tour-label">${fam.species[tour[idx]].formula}（${idx + 1} / ${tour.length}）</span>
+        <span class="dock-tour-label">${fam.species[state.speciesId].formula}${idx<0?'': '（'+(idx+1)+' / '+tour.length+'）'}</span>
+        ${example ? '<button class="dock-step-btn is-primary" id="elOverlap">'+example.title+'</button>' : ''}
         <button type="button" class="dock-step-btn is-primary" id="elTourNext">下一步</button>
       </div>
     `);
+    if (example) $('elOverlap').onclick=()=>ChemLab.Platform.switchTopic('orbitals',{subMode:'bonding',demo:example.key});
     $('elTourPrev').addEventListener('click', () => {
-      state.speciesId = tour[(state.tourIndex + tour.length - 1) % tour.length];
+      state.speciesId = tour[(Math.max(0,state.tourIndex) + tour.length - 1) % tour.length];
       updateScene(true);
     });
     $('elTourNext').addEventListener('click', () => {

@@ -565,6 +565,15 @@
   /**
    * 模块 3B：对比分子（甲烷 CH4、乙烯 C2H4、乙炔 C2H2）
    */
+  // One side of the same local π orbital. Shared with the rotation and bond-order views.
+  function piLobe(sign, color) {
+    const mesh = new global.THREE.Mesh(new global.THREE.SphereGeometry(1, 32, 24),
+      OrbitalLab.RenderUtils.createIsoMaterial(color, 0.45));
+    mesh.scale.set(2.15, 0.92, 1.05);
+    mesh.position.set(0, sign * 1.28, 0);
+    return mesh;
+  }
+
   function buildComparisonMolecule(renderer, molId) {
     const THREE = global.THREE;
     renderer.clearContent();
@@ -614,27 +623,17 @@
       });
 
       // 上下肩并肩定域 π 电子云瓣
-      const piPos = new THREE.Mesh(
-        new THREE.SphereGeometry(1, 32, 24),
-        renderer.registerIsoMaterial(OrbitalLab.RenderUtils.createIsoMaterial(OrbitalLab.Colors.COLOR_POS, 0.45))
-      );
-      piPos.scale.set(2.15, 0.92, 1.05);
-      piPos.position.set(0, 1.28, 0);
-      root.add(piPos);
-
-      const piNeg = new THREE.Mesh(
-        new THREE.SphereGeometry(1, 32, 24),
-        renderer.registerIsoMaterial(OrbitalLab.RenderUtils.createIsoMaterial(OrbitalLab.Colors.COLOR_NEG, 0.45))
-      );
-      piNeg.scale.set(2.15, 0.92, 1.05);
-      piNeg.position.set(0, -1.28, 0);
-      root.add(piNeg);
+      for (const sign of [1, -1]) {
+        const lobe = piLobe(sign, sign > 0 ? OrbitalLab.Colors.COLOR_POS : OrbitalLab.Colors.COLOR_NEG);
+        renderer.registerIsoMaterial(lobe.material);
+        root.add(lobe);
+      }
 
       const arc = createAngleArc(
         new THREE.Vector3().subVectors(hs[0], c1),
         new THREE.Vector3().subVectors(hs[1], c1),
         1.15,
-        '120°',
+        '约 120°',
         0xfde047
       );
       arc.position.copy(c1);
@@ -678,7 +677,7 @@
       piTube.rotation.z = Math.PI / 2;
       root.add(piTube);
 
-      // 内芯两根正交环暗示 πy + πz
+      // 横截面辅助环，展示两套 π 密度叠加的圆柱对称性
       const ringA = new THREE.Mesh(
         new THREE.TorusGeometry(1.36, 0.045, 12, 48),
         new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.6 })
@@ -697,6 +696,6 @@
   OrbitalLab.MoleculeBuilder = {
     buildHybridScene,
     buildBenzeneScene,
-    buildComparisonMolecule
+    buildComparisonMolecule, createSigmaBondLobe, createSimplePOrbital, piLobe
   };
 })(window);

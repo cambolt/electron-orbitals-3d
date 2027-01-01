@@ -246,12 +246,12 @@
           bridge: { label: '下一讲：比较 HF / HCl / HBr 酸强弱成因', topic: 'acidbase', options: { subMode: 'strength', caseId: 'hx_acids' } }
         },
         HCl: {
-          id: 'HCl', formula: 'HCl', name: '氯化氢 / Cl⁻', valence: -1, cat: 0,
+          id: 'HCl', formula: 'HCl', name: '氯化氢', valence: -1, cat: 0,
           shape: '直线型极性分子', angle: '双原子分子无键角', hybrid: '极性共价单键',
           equation: 'H₂ + Cl₂ = 2HCl（点燃或光照）',
-          coreConclusion: 'HCl 极易溶于水并 在稀溶液中近似完全电离为 H₃O⁺ 与 Cl⁻（1:500 喷泉实验），是高中最重要的强酸之一。',
+          coreConclusion: 'HCl 极易溶于水。在稀水溶液中，HCl 与水发生质子转移，近似完全形成 H₃O⁺ 和 Cl⁻。',
           microTheory: 'H–Cl 气相均裂键能低于 H–F。水中发生的是质子转移，还要考虑溶剂化等因素，稀盐酸中 HCl 近似完全电离。',
-          examAndApp: '对比 HF：虽然 F 电负性更大，但 H–F 键太牢导致 HF 反而是弱酸，而 HCl、HBr、HI 均为强酸！',
+          examAndApp: 'HF 在稀水溶液中是弱酸，HCl、HBr、HI 是强酸。不能只用电负性或气相键能判断水中酸性。',
           bridge: { label: '前往专题 3：查看 HF vs HCl 键能对比', topic: 'acidbase', options: { subMode: 'strength', caseId: 'hx_acids' } }
         },
         HBr: {

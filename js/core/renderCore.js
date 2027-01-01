@@ -148,7 +148,9 @@
         '  vec2 uv = gl_PointCoord - vec2(0.5);',
         '  float d2 = dot(uv, uv);',
         '  if (d2 > 0.25) discard;',
-        '  float alpha = exp(-d2 * 14.0) * (0.28 + 0.72 * vDensity) * uOpacity;',
+        opts.weightByDensity
+          ? '  float alpha = exp(-d2 * 14.0) * vDensity * uOpacity;'
+          : '  float alpha = exp(-d2 * 14.0) * (0.28 + 0.72 * vDensity) * uOpacity;',
         '  vec3 baseCol = vPhase >= 0.0 ? uPosColor : uNegColor;',
         '  vec3 col = mix(baseCol, vec3(0.95, 0.99, 1.0), smoothstep(0.55, 1.0, vDensity) * 0.32);',
         '  gl_FragColor = vec4(col, alpha);',
